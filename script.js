@@ -1,5 +1,5 @@
-const SUPABASE_URL = "PUT_PROJECT_URL_HERE";
-const SUPABASE_KEY = "PUT_PUBLIC_KEY_HERE";
+const SUPABASE_URL = "https://siyvgydnbgkvntriexev.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Zdfe3NdiDG4W6F9N0G_hQg_wO2oOfXI";
 
 const TEACHER_EMAIL = "mhmdbdr741979@gmail.com";
 
