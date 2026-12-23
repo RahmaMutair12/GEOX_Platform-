@@ -2,899 +2,217 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#352014">
 <title>GEOX | أ محمد بدر</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-
-<style>
-*{
- box-sizing:border-box;
-}
-body{
- margin:0;
- background:#ead8bb;
- color:#382417;
- font-family:Cairo,Tahoma,Arial,sans-serif;
-}
-header{
- background:#352014;
- color:white;
- padding:18px 5%;
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:12px;
- position:sticky;
- top:0;
- z-index:10;
-}
-.logo{
- font-size:32px;
- font-weight:900;
- direction:ltr;
-}
-.logo span{
- color:#c8a060;
-}
-main{
- width:94%;
- max-width:1050px;
- margin:auto;
-}
-.hero,.panel,.card{
- background:#f7ecd9;
- border:1px solid #fff8ed;
- border-radius:25px;
- padding:22px;
- margin:20px auto;
-}
-.hero{
- text-align:center;
- padding:35px 18px;
- background:linear-gradient(145deg,#fff9ed,#f5e5ca);
- box-shadow:0 12px 30px #4b2d1b20;
-}
-.photo{
- width:190px;
- height:190px;
- object-fit:cover;
- object-position:center 20%;
- border-radius:50%;
- border:6px solid #b58b4d;
- box-shadow:0 0 0 6px #fffaf0;
-}
-.tag{
- color:#98723c;
- letter-spacing:3px;
- font-weight:bold;
- direction:ltr;
- margin:25px 0;
-}
-h1,h2,h3{
- color:#4b2d1b;
-}
-h1{
- font-size:32px;
-}
-p{
- line-height:1.9;
-}
-button,.btn{
- border:0;
- background:#4b2d1b;
- color:white;
- border-radius:12px;
- padding:12px 20px;
- font:inherit;
- font-weight:bold;
- cursor:pointer;
- text-decoration:none;
- display:inline-block;
- margin:4px;
-}
-.gold{
- background:#b58b4d;
- color:#302014;
-}
-.light{
- background:#e9d5b5;
- color:#4b2d1b;
-}
-.hidden{
- display:none!important;
-}
-.panel{
- max-width:600px;
-}
-label{
- display:block;
- margin:14px 0 5px;
- font-weight:bold;
-}
-input,select,textarea{
- width:100%;
- border:1px solid #c9af8c;
- border-radius:10px;
- padding:12px;
- background:#fff8ed;
- font:inherit;
-}
-textarea{
- min-height:80px;
-}
-.grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
- gap:14px;
-}
-.card{
- text-align:center;
- border-bottom:4px solid #b58b4d;
- margin:0;
-}
-.icon{
- font-size:36px;
-}
-.msg{
- padding:12px;
- background:#fff8ed;
- border-radius:10px;
- margin:12px 0;
-}
-.error{
- color:#a12525;
-}
-.center{
- text-align:center;
-}
-footer{
- text-align:center;
- padding:25px;
- color:#76583a;
-}
-.dash{
- background:#4b2d1b;
- color:white;
- border-radius:18px;
- padding:20px;
- margin:18px 0;
-}
-.dash h2{
- color:white;
-}
-.tabs{
- display:flex;
- flex-wrap:wrap;
- gap:4px;
- margin:12px 0;
-}
-.tabs button{
- background:#f5e8d2;
- color:#4b2d1b;
-}
-.tabs button.active{
- background:#4b2d1b;
- color:white;
-}
-@media(max-width:500px){
- .photo{
-  width:160px;
-  height:160px;
- }
- h1{font-size:25px}
- header small{font-size:11px}
-}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-<header>
- <div class="logo">GEO<span>X</span></div>
- <small>منصة التاريخ والجغرافيا | أ محمد بدر</small>
+<header class="top">
+  <div class="logo">GEO<span>X</span></div>
+  <small>منصة التاريخ والجغرافيا | أ محمد بدر</small>
 </header>
 
-<main>
-
-<!-- الصفحة الرئيسية -->
+<main class="wrap">
 
 <section id="home">
+  <div class="hero">
+    <img class="photo" src="./teacher.png"
+    alt="أ محمد بدر">
 
- <div class="hero">
+    <div class="eyebrow">LEARN • EXPLORE • EXCEL</div>
 
-  <img class="photo"
-       src="teacher.png"
-       alt="أ محمد بدر">
+    <h1>اكتشف العالم مع <em>GEOX</em></h1>
+    <h2>أ محمد بدر</h2>
 
-  <div class="tag">
-   LEARN • EXPLORE • EXCEL
+    <p class="intro">
+      رحلتك التعليمية في التاريخ والجغرافيا تبدأ من هنا.
+      تعلّم، اختبر معلوماتك، وتابع تقدمك في مكان واحد.
+    </p>
+
+    <div class="actions">
+      <button class="btn" onclick="authPage('signup')">
+        ابدأ رحلتك التعليمية
+      </button>
+      <button class="btn gold" onclick="authPage('login')">
+        دخول الطالب
+      </button>
+    </div>
   </div>
 
-  <h1>اكتشف العالم مع GEOX</h1>
+  <h2 class="title">كل أدواتك التعليمية في مكان واحد</h2>
+  <p class="sub">منصة متكاملة لمتابعة رحلتك الدراسية</p>
 
-  <h2>أ محمد بدر</h2>
+  <div class="features">
+    <div class="feature">
+      <div class="ico">📚</div>
+      <h3>المحاضرات</h3>
+      <p>تابع شرح الدروس في أي وقت.</p>
+    </div>
 
-  <p>
-   رحلتك التعليمية في التاريخ والجغرافيا تبدأ من هنا.
-   تعلّم، اختبر معلوماتك، وتابع تقدمك في مكان واحد.
-  </p>
+    <div class="feature">
+      <div class="ico">🗺️</div>
+      <h3>الخرائط</h3>
+      <p>افهم المواقع والأحداث بصرياً.</p>
+    </div>
 
-  <button onclick="authPage('signup')">
-   إنشاء حساب جديد
-  </button>
+    <div class="feature">
+      <div class="ico">📝</div>
+      <h3>الاختبارات</h3>
+      <p>اختبر معلوماتك وتابع مستواك.</p>
+    </div>
 
-  <button class="gold" onclick="authPage('login')">
-   تسجيل الدخول
-  </button>
-
- </div>
-
- <h2 class="center">
-  كل أدواتك التعليمية في مكان واحد
- </h2>
-
- <div class="grid">
-
-  <div class="card">
-   <div class="icon">📚</div>
-   <h3>المحاضرات</h3>
-   <p>تابع شرح الدروس</p>
+    <div class="feature">
+      <div class="ico">📖</div>
+      <h3>المذكرات</h3>
+      <p>ملفاتك التعليمية في مكان واحد.</p>
+    </div>
   </div>
-
-  <div class="card">
-   <div class="icon">🗺️</div>
-   <h3>الخرائط</h3>
-   <p>الخرائط التعليمية</p>
-  </div>
-
-  <div class="card">
-   <div class="icon">📝</div>
-   <h3>الاختبارات</h3>
-   <p>اختبر معلوماتك</p>
-  </div>
-
-  <div class="card">
-   <div class="icon">📖</div>
-   <h3>المذكرات</h3>
-   <p>الملفات التعليمية</p>
-  </div>
-
- </div>
-
 </section>
-
-<!-- إنشاء الحساب وتسجيل الدخول -->
 
 <section id="auth" class="hidden">
+  <div class="panel">
+    <button class="btn light" onclick="homePage()">
+      الرئيسية
+    </button>
 
- <div class="panel">
+    <h2 id="authTitle">إنشاء حساب جديد</h2>
 
-  <button class="light" onclick="homePage()">
-   ← الرئيسية
-  </button>
+    <form id="signup">
+      <label>اسم الطالب</label>
+      <input id="name" required
+      placeholder="اكتب اسمك بالكامل">
 
-  <h2 id="authTitle"></h2>
+      <label>الصف الدراسي</label>
+      <select id="grade" required>
+        <option value="">اختر الصف</option>
+        <option>أولى ثانوي</option>
+        <option>تانية ثانوي</option>
+        <option>تالتة ثانوي</option>
+      </select>
 
-  <form id="signup">
+      <div id="systemBox" class="hidden">
+        <label>النظام</label>
+        <select id="system">
+          <option value="">اختر النظام</option>
+          <option>عام</option>
+          <option>بكالوريا</option>
+        </select>
+      </div>
 
-   <label>اسم الطالب</label>
-   <input id="name" required
-    placeholder="اكتب اسمك بالكامل">
+      <label>البريد الإلكتروني</label>
+      <input id="email" type="email" required
+      placeholder="example@email.com">
 
-   <label>الصف الدراسي</label>
-   <select id="grade" required>
-    <option value="">اختر الصف</option>
-    <option>أولى ثانوي</option>
-    <option>تانية ثانوي</option>
-    <option>تالتة ثانوي</option>
-   </select>
+      <label>كلمة المرور</label>
+      <input id="password" type="password"
+      minlength="6" required
+      placeholder="6 أحرف على الأقل">
 
-   <div id="systemBox" class="hidden">
-    <label>النظام الدراسي</label>
-    <select id="system">
-     <option value="">اختر النظام</option>
-     <option>عام</option>
-     <option>بكالوريا</option>
-    </select>
-   </div>
+      <button class="btn full">إنشاء الحساب</button>
+    </form>
 
-   <label>البريد الإلكتروني</label>
-   <input id="email" type="email" required>
+    <form id="login" class="hidden">
+      <label>البريد الإلكتروني</label>
+      <input id="loginEmail" type="email" required>
 
-   <label>كلمة المرور</label>
-   <input id="password" type="password"
-    minlength="8" required>
+      <label>كلمة المرور</label>
+      <input id="loginPassword" type="password" required>
 
-   <button type="submit" style="width:100%">
-    إنشاء الحساب
-   </button>
+      <button class="btn gold full">تسجيل الدخول</button>
+    </form>
 
-  </form>
+    <div id="authMsg" class="msg hidden"></div>
 
-  <form id="login" class="hidden">
-
-   <label>البريد الإلكتروني</label>
-   <input id="loginEmail" type="email" required>
-
-   <label>كلمة المرور</label>
-   <input id="loginPassword" type="password" required>
-
-   <button class="gold" type="submit" style="width:100%">
-    تسجيل الدخول
-   </button>
-
-  </form>
-
-  <div id="authMsg" class="msg hidden"></div>
-
-  <button class="light" id="switch" onclick="switchAuth()">
-   تبديل
-  </button>
-
- </div>
-
+    <p class="sub">
+      <span id="switchLabel">عندك حساب بالفعل؟</span>
+      <button type="button" class="btn light"
+      onclick="switchAuth()" id="switchBtn">
+        تسجيل الدخول
+      </button>
+    </p>
+  </div>
 </section>
 
-<!-- لوحة الطالب والمستر -->
-
 <section id="dashboard" class="hidden">
+  <div class="dash">
+    <h2 id="welcome">أهلاً بك في GEOX</h2>
+    <p id="meta"></p>
+    <p id="subjects"></p>
+    <button class="btn gold" onclick="logout()">
+      تسجيل الخروج
+    </button>
+  </div>
 
- <div class="dash">
+  <div id="admin" class="admin hidden">
+    <h2>لوحة المدرس</h2>
 
-  <h2 id="welcome"></h2>
-  <p id="meta"></p>
-  <p id="subjects"></p>
+    <form id="materialForm">
+      <label>نوع المحتوى</label>
+      <select id="type">
+        <option value="lecture">محاضرة</option>
+        <option value="map">خريطة</option>
+        <option value="test">اختبار</option>
+        <option value="note">مذكرة</option>
+      </select>
 
-  <button class="gold" onclick="logout()">
-   تسجيل الخروج
-  </button>
+      <label>المادة</label>
+      <select id="subject">
+        <option>التاريخ</option>
+        <option>الجغرافيا</option>
+      </select>
 
- </div>
+      <label>الصف</label>
+      <select id="targetGrade">
+        <option>كل الصفوف</option>
+        <option>أولى ثانوي</option>
+        <option>تانية ثانوي</option>
+        <option>تالتة ثانوي</option>
+      </select>
 
- <div id="admin" class="panel hidden">
+      <label>النظام</label>
+      <select id="targetSystem">
+        <option value="">كل الأنظمة</option>
+        <option>عام</option>
+        <option>بكالوريا</option>
+      </select>
 
-  <h2>لوحة تحكم المستر</h2>
+      <label>عنوان المحتوى</label>
+      <input id="matTitle" required>
 
-  <form id="materialForm">
+      <label>وصف مختصر</label>
+      <textarea id="description"></textarea>
 
-   <label>نوع المحتوى</label>
-   <select id="type">
-    <option value="lecture">محاضرة</option>
-    <option value="map">خريطة</option>
-    <option value="test">اختبار</option>
-    <option value="note">مذكرة</option>
-   </select>
+      <label>رابط المحتوى</label>
+      <input id="url" type="url" required
+      placeholder="https://">
 
-   <label>المادة</label>
-   <select id="subject">
-    <option>التاريخ</option>
-    <option>الجغرافيا</option>
-   </select>
+      <button class="btn full">نشر المحتوى</button>
+    </form>
 
-   <label>الصف الدراسي</label>
-   <select id="targetGrade">
-    <option>كل الصفوف</option>
-    <option>أولى ثانوي</option>
-    <option>تانية ثانوي</option>
-    <option>تالتة ثانوي</option>
-   </select>
+    <div id="adminMsg" class="msg hidden"></div>
+  </div>
 
-   <label>النظام</label>
-   <select id="targetSystem">
-    <option value="">كل الأنظمة</option>
-    <option>عام</option>
-    <option>بكالوريا</option>
-   </select>
+  <h2 class="title">محتواك التعليمي</h2>
 
-   <label>عنوان المحتوى</label>
-   <input id="matTitle" required>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-type="all">الكل</button>
+    <button class="tab" data-type="lecture">المحاضرات</button>
+    <button class="tab" data-type="map">الخرائط</button>
+    <button class="tab" data-type="test">الاختبارات</button>
+    <button class="tab" data-type="note">المذكرات</button>
+  </div>
 
-   <label>وصف المحتوى</label>
-   <textarea id="description"></textarea>
-
-   <label>رابط المحتوى</label>
-   <input id="url" type="url" required
-    placeholder="https://">
-
-   <button type="submit">
-    نشر المحتوى
-   </button>
-
-  </form>
-
-  <div id="adminMsg" class="msg hidden"></div>
-
- </div>
-
- <h2 class="center">محتواك التعليمي</h2>
-
- <div class="tabs" id="tabs">
-
-  <button class="active" data-type="all">الكل</button>
-  <button data-type="lecture">المحاضرات</button>
-  <button data-type="map">الخرائط</button>
-  <button data-type="test">الاختبارات</button>
-  <button data-type="note">المذكرات</button>
-
- </div>
-
- <div id="materials" class="grid"></div>
-
+  <div id="materials" class="cards"></div>
 </section>
 
 </main>
 
-<footer>
- جميع الحقوق محفوظة © GEOX — أ محمد بدر
-</footer>
+<footer>جميع الحقوق محفوظة © GEOX — أ محمد بدر</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-
-// ضعي رابط مشروع Supabase هنا
-
-const SUPABASE_URL =
-"PASTE_PROJECT_URL_HERE";
-
-// ضعي المفتاح العام Publishable أو anon هنا
-
-const SUPABASE_KEY =
-"PASTE_PUBLIC_KEY_HERE";
-
-// بريد المستر
-
-const TEACHER_EMAIL =
-"mhmdbdr741979@gmail.com";
-
-let db=null;
-let user=null;
-let profile=null;
-let mode="signup";
-let items=[];
-let filter="all";
-
-const $=id=>document.getElementById(id);
-
-const types={
- lecture:"محاضرة",
- map:"خريطة",
- test:"اختبار",
- note:"مذكرة"
-};
-
-const icons={
- lecture:"📚",
- map:"🗺️",
- test:"📝",
- note:"📖"
-};
-
-function page(id){
-
- ["home","auth","dashboard"].forEach(x=>{
-  $(x).classList.toggle("hidden",x!==id);
- });
-
- window.scrollTo(0,0);
-}
-
-function msg(id,text,error=false){
-
- $(id).textContent=text;
- $(id).classList.remove("hidden","error");
-
- if(error)$(id).classList.add("error");
-}
-
-function init(){
-
- if(db)return true;
-
- if(
-  SUPABASE_URL.startsWith("PASTE_")||
-  SUPABASE_KEY.startsWith("PASTE_")
- ){
-  msg("authMsg","أضيفي بيانات Supabase أولاً.",true);
-  return false;
- }
-
- try{
-  db=window.supabase.createClient(
-   SUPABASE_URL,
-   SUPABASE_KEY
-  );
-
-  return true;
-
- }catch(e){
-  msg("authMsg",e.message,true);
-  return false;
- }
-}
-
-function homePage(){
- page("home");
-}
-
-function authPage(m){
- page("auth");
- setMode(m);
- init();
-}
-
-function setMode(m){
-
- mode=m;
- let s=m==="signup";
-
- $("authTitle").textContent=
- s?"إنشاء حساب جديد":"تسجيل الدخول";
-
- $("signup").classList.toggle("hidden",!s);
- $("login").classList.toggle("hidden",s);
-
- $("switch").textContent=
- s?"عندك حساب؟ تسجيل الدخول":"إنشاء حساب جديد";
-
- $("authMsg").classList.add("hidden");
-}
-
-function switchAuth(){
- setMode(mode==="signup"?"login":"signup");
-}
-
-$("grade").onchange=()=>{
-
- let s=$("grade").value==="تانية ثانوي";
-
- $("systemBox").classList.toggle("hidden",!s);
- $("system").required=s;
-
- if(!s)$("system").value="";
-};
-
-function subjects(g,s){
-
- if(g==="أولى ثانوي")
-  return ["التاريخ"];
-
- if(g==="تالتة ثانوي")
-  return ["الجغرافيا"];
-
- if(g==="تانية ثانوي")
-  return s==="بكالوريا"
-   ?["التاريخ"]
-   :["التاريخ","الجغرافيا"];
-
- return [];
-}
-
-// إنشاء حساب طالب
-
-$("signup").onsubmit=async e=>{
-
- e.preventDefault();
- if(!init())return;
-
- let b=e.submitter;
- b.disabled=true;
-
- try{
-
-  let {data,error}=await db.auth.signUp({
-
-   email:$("email").value.trim().toLowerCase(),
-
-   password:$("password").value,
-
-   options:{
-    data:{
-     full_name:$("name").value.trim(),
-     grade:$("grade").value,
-     system:$("system").value
-    }
-   }
-
-  });
-
-  if(error)throw error;
-
-  if(data.session){
-
-   await dashboard(data.user);
-
-  }else{
-
-   msg("authMsg",
-   "تم إنشاء الحساب. افتحي بريدك الإلكتروني وأكدي الحساب، ثم سجلي الدخول.");
-
-  }
-
- }catch(e){
-
-  msg("authMsg",e.message,true);
-
- }finally{
-
-  b.disabled=false;
- }
-
-};
-
-// تسجيل الدخول
-
-$("login").onsubmit=async e=>{
-
- e.preventDefault();
- if(!init())return;
-
- let b=e.submitter;
- b.disabled=true;
-
- try{
-
-  let {data,error}=
-  await db.auth.signInWithPassword({
-
-   email:$("loginEmail").value.trim().toLowerCase(),
-
-   password:$("loginPassword").value
-
-  });
-
-  if(error)throw error;
-
-  await dashboard(data.user);
-
- }catch(e){
-
-  msg("authMsg",e.message,true);
-
- }finally{
-
-  b.disabled=false;
- }
-
-};
-
-// لوحة التحكم
-
-async function dashboard(u){
-
- user=u;
-
- let m=u.user_metadata||{};
-
- profile={
-  name:m.full_name||u.email,
-  grade:m.grade||"",
-  system:m.system||""
- };
-
- $("welcome").textContent=
- "أهلاً يا "+profile.name;
-
- $("meta").textContent=
- "الصف الدراسي: "+profile.grade+
- (profile.system?" · النظام: "+profile.system:"");
-
- $("subjects").textContent=
- "المواد: "+subjects(
- profile.grade,profile.system
- ).join(" — ");
-
- let isTeacher=
- u.email?.toLowerCase()===TEACHER_EMAIL.toLowerCase()
- &&!!u.email_confirmed_at;
-
- $("admin").classList.toggle("hidden",!isTeacher);
-
- page("dashboard");
-
- await load();
-}
-
-// تحميل المحتوى من قاعدة البيانات
-
-async function load(){
-
- $("materials").textContent="جاري تحميل المحتوى...";
-
- let {data,error}=await db
- .from("materials")
- .select("*")
- .order("created_at",{ascending:false});
-
- if(error){
-
-  $("materials").textContent=
-  "تعذر تحميل المحتوى: "+error.message;
-
-  return;
- }
-
- items=data||[];
-
- render();
-}
-
-// عرض المحتوى
-
-function render(){
-
- let el=$("materials");
- el.replaceChildren();
-
- let subs=subjects(profile.grade,profile.system);
-
- let list=items.filter(x=>
-
-  (x.grade==="كل الصفوف"||
-   x.grade===profile.grade)
-
-  &&subs.includes(x.subject)
-
-  &&(!x.system||x.system===profile.system)
-
-  &&(filter==="all"||x.type===filter)
-
- );
-
- if(!list.length){
-
-  el.textContent="لا يوجد محتوى حالياً.";
-
-  return;
- }
-
- list.forEach(x=>{
-
-  let c=document.createElement("article");
-  c.className="card";
-
-  let h=document.createElement("h3");
-  h.textContent=(icons[x.type]||"📘")+" "+x.title;
-
-  let p=document.createElement("p");
-  p.textContent=
-  types[x.type]+" · "+x.subject+" · "+x.grade;
-
-  let d=document.createElement("p");
-  d.textContent=x.description||"";
-
-  c.append(h,p,d);
-
-  try{
-
-   let url=new URL(x.url);
-
-   if(["https:","http:"].includes(url.protocol)){
-
-    let a=document.createElement("a");
-
-    a.className="btn";
-    a.href=url.href;
-    a.target="_blank";
-    a.rel="noopener noreferrer";
-    a.textContent="فتح المحتوى";
-
-    c.append(a);
-   }
-
-  }catch(e){}
-
-  el.append(c);
-
- });
-
-}
-
-// تصفية المحتوى
-
-$("tabs").onclick=e=>{
-
- let b=e.target.closest("button[data-type]");
-
- if(!b)return;
-
- filter=b.dataset.type;
-
- document.querySelectorAll("#tabs button")
- .forEach(x=>x.classList.toggle("active",x===b));
-
- if(profile)render();
-};
-
-// نشر محتوى المستر
-
-$("materialForm").onsubmit=async e=>{
-
- e.preventDefault();
-
- if(!db||!user)return;
-
- if(user.email.toLowerCase()!==TEACHER_EMAIL.toLowerCase())
- return;
-
- let b=e.submitter;
- b.disabled=true;
-
- try{
-
-  let url=new URL($("url").value);
-
-  if(!["https:","http:"].includes(url.protocol))
-   throw Error("اكتبي رابط صحيح");
-
-  let item={
-
-   type:$("type").value,
-   subject:$("subject").value,
-   grade:$("targetGrade").value,
-   system:$("targetSystem").value||null,
-   title:$("matTitle").value.trim(),
-   description:$("description").value.trim(),
-   url:url.href,
-   created_by:user.id
-
-  };
-
-  let {error}=await db
-  .from("materials")
-  .insert(item);
-
-  if(error)throw error;
-
-  e.target.reset();
-
-  msg("adminMsg","تم نشر المحتوى بنجاح");
-
-  await load();
-
- }catch(e){
-
-  msg("adminMsg",e.message,true);
-
- }finally{
-
-  b.disabled=false;
- }
-
-};
-
-// تسجيل الخروج
-
-async function logout(){
-
- if(db)await db.auth.signOut();
-
- user=null;
- profile=null;
- items=[];
-
- homePage();
-}
-
-// استعادة جلسة الدخول
-
-(async()=>{
-
- if(SUPABASE_URL.startsWith("PASTE_")||
- SUPABASE_KEY.startsWith("PASTE_"))return;
-
- if(!init())return;
-
- let {data}=await db.auth.getSession();
-
- if(data.session){
-  await dashboard(data.session.user);
- }
-
-})();
-
-</script>
+<script src="./script.js"></script>
 
 </body>
 </html>
