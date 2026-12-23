@@ -1,3 +1,4 @@
+
 :root {
   --bg: #ead8bb;
   --paper: #f8edda;
@@ -27,44 +28,39 @@ button {
   cursor: pointer;
 }
 
+/* الهيدر واللوجو الجديد */
+
 .top {
   position: sticky;
   top: 0;
   background: var(--dark);
   color: white;
-  padding: 15px 5%;
+  padding: 10px 5%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 5;
+  box-shadow: 0 4px 15px #0002;
+}
+
+.brand {
+  width: min(1050px, 100%);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  z-index: 5;
+  gap: 15px;
 }
 
-.logo {
-  font-size: 32px;
-  font-weight: 900;
-  direction: ltr;
+.brand-logo {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  border-radius: 50%;
+  display: block;
+  filter: drop-shadow(0 3px 8px #0005);
 }
 
-.logo span {
-  color: #d2b477;
-}
-
-.wrap {
-  width: min(1050px, 92%);
-  margin: auto;
-}
-
-.hero {
-  margin: 30px auto;
-  padding: 35px 18px;
-  text-align: center;
-  background: linear-gradient(145deg,#fff9ed,#f5e5ca);
-  border: 2px solid white;
-  border-radius: 30px;
-  box-shadow: 0 15px 45px #4b2d1b18;
-}
-
-/* إطار الصورة الذهبي */
+/* صورة المدرس */
 
 .photo {
   display: block;
@@ -81,6 +77,21 @@ button {
     0 0 0 9px #fff5dd,
     0 10px 25px #4b2d1b40;
   margin: 10px auto 25px;
+}
+
+.wrap {
+  width: min(1050px, 92%);
+  margin: auto;
+}
+
+.hero {
+  margin: 30px auto;
+  padding: 35px 18px;
+  text-align: center;
+  background: linear-gradient(145deg,#fff9ed,#f5e5ca);
+  border: 2px solid white;
+  border-radius: 30px;
+  box-shadow: 0 15px 45px #4b2d1b18;
 }
 
 .eyebrow {
@@ -182,6 +193,8 @@ h1 em {
   display: none !important;
 }
 
+/* تسجيل الدخول وإنشاء الحساب */
+
 .panel {
   max-width: 600px;
   margin: 25px auto;
@@ -227,6 +240,8 @@ textarea {
   border: 1px solid #dd9999;
 }
 
+/* لوحة الطالب */
+
 .dash {
   margin: 25px 0;
   background: linear-gradient(120deg,var(--brown),#765032);
@@ -265,6 +280,8 @@ textarea {
   border-right: 5px solid var(--gold);
 }
 
+/* لوحة المدرس */
+
 .admin {
   background: #f1e2c9;
   border: 1px dashed var(--gold);
@@ -288,13 +305,20 @@ footer {
   color: #735b40;
 }
 
+/* الموبايل */
+
 @media(max-width:700px) {
   .features, .cards {
     grid-template-columns: repeat(2,1fr);
   }
 
-  .top small {
-    font-size: 11px;
+  .brand-logo {
+    width: 85px;
+    height: 85px;
+  }
+
+  .brand small {
+    font-size: 12px;
   }
 }
 
@@ -306,5 +330,18 @@ footer {
   .photo {
     width: 220px;
     height: 220px;
+  }
+
+  .brand-logo {
+    width: 75px;
+    height: 75px;
+  }
+
+  .brand small {
+    font-size: 11px;
+  }
+
+  .top {
+    padding: 8px 4%;
   }
 }
