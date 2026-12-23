@@ -1,7 +1,10 @@
+
 const SUPABASE_URL = "https://siyvgydnbgkvntriexev.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Zdfe3NdiDG4W6F9N0G_hQg_wO2oOfXI";
 
 const TEACHER_EMAIL = "mhmdbdr741979@gmail.com";
+const BUCKET = "geox-materials";
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
 const $ = id => document.getElementById(id);
 
@@ -33,14 +36,6 @@ function showMsg(id, message, error = false) {
 
 function init() {
   if (db) return true;
-
-  if (
-    SUPABASE_URL.includes("PUT_") ||
-    SUPABASE_KEY.includes("PUT_")
-  ) {
-    showMsg("authMsg", "لازم نربط المنصة بقاعدة البيانات أولاً.", true);
-    return false;
-  }
 
   if (!window.supabase) {
     showMsg("authMsg", "تأكدي من اتصال الإنترنت.", true);
@@ -84,13 +79,14 @@ function authPage(mode) {
   $("home").classList.add("hidden");
   $("dashboard").classList.add("hidden");
   $("auth").classList.remove("hidden");
-
   setMode(mode);
   window.scrollTo(0, 0);
 }
 
 function switchAuth() {
-  const signupHidden = $("signup").classList.contains("hidden");
+  const signupHidden =
+    $("signup").classList.contains("hidden");
+
   setMode(signupHidden ? "signup" : "login");
 }
 
@@ -104,21 +100,19 @@ $("grade").addEventListener("change", () => {
 });
 
 function subjectsFor(grade, system) {
-  if (grade === "أولى ثانوي") {
-    return ["التاريخ"];
-  }
+  if (grade === "أولى ثانوي") return ["التاريخ"];
 
   if (grade === "تانية ثانوي") {
     if (system === "بكالوريا") return ["التاريخ"];
     if (system === "عام") return ["التاريخ", "الجغرافيا"];
   }
 
-  if (grade === "تالتة ثانوي") {
-    return ["الجغرافيا"];
-  }
+  if (grade === "تالتة ثانوي") return ["الجغرافيا"];
 
   return [];
 }
+
+// إنشاء حساب طالب
 
 $("signup").addEventListener("submit", async e => {
   e.preventDefault();
@@ -148,7 +142,7 @@ $("signup").addEventListener("submit", async e => {
     } else {
       showMsg(
         "authMsg",
-        "تم إنشاء الحساب. افتحي بريدك الإلكتروني وأكدي الحساب ثم سجلي الدخول."
+        "تم إنشاء الحساب. قد تحتاجين لتأكيد البريد الإلكتروني حسب إعدادات Supabase."
       );
     }
   } catch (error) {
@@ -157,6 +151,8 @@ $("signup").addEventListener("submit", async e => {
     button.disabled = false;
   }
 });
+
+// تسجيل الدخول
 
 $("login").addEventListener("submit", async e => {
   e.preventDefault();
@@ -181,6 +177,8 @@ $("login").addEventListener("submit", async e => {
     button.disabled = false;
   }
 });
+
+// لوحة الطالب والمستر
 
 async function dashboard(u) {
   user = u;
@@ -214,6 +212,8 @@ async function dashboard(u) {
   window.scrollTo(0, 0);
 }
 
+// تحميل المحتوى
+
 async function load() {
   $("materials").textContent = "جاري تحميل المحتوى...";
 
@@ -232,8 +232,15 @@ async function load() {
   render();
 }
 
+// عرض المحتوى للطلاب
+
 function render() {
-  const subjects = subjectsFor(profile.grade, profile.system);
+  if (!profile) return;
+
+  const subjects = subjectsFor(
+    profile.grade,
+    profile.system
+  );
 
   const list = items.filter(x =>
     (x.grade === "كل الصفوف" || x.grade === profile.grade) &&
@@ -257,36 +264,185 @@ function render() {
     card.className = "card";
 
     const title = document.createElement("h3");
-    title.textContent = (icons[x.type] || "📘") + " " + x.title;
+    title.textContent =
+      (icons[x.type] || "📘") + " " + x.title;
 
     const info = document.createElement("p");
     info.textContent =
-      types[x.type] + " · " + x.subject + " · " + x.grade;
+      (types[x.type] || "محتوى") +
+      " · " + x.subject + " · " + x.grade;
 
     const desc = document.createElement("p");
-    desc.textContent = x.description || "محتوى تعليمي من GEOX";
+    desc.textContent =
+      x.description || "محتوى تعليمي من GEOX";
 
     card.append(title, info, desc);
 
-    try {
-      const url = new URL(x.url);
+    if (x.url) {
+      try {
+        const url = new URL(x.url);
 
-      if (url.protocol === "https:" || url.protocol === "http:") {
+        if (!["https:", "http:"].includes(url.protocol)) {
+          throw new Error("رابط غير صالح");
+        }
+
+        const isImage =
+          /\.(jpg|jpeg|png|webp)(\?|$)/i.test(url.pathname);
+
+        if (isImage) {
+          const img = document.createElement("img");
+          img.src = url.href;
+          img.alt = x.title;
+          img.className = "material-image";
+          img.loading = "lazy";
+          card.append(img);
+        }
+
         const link = document.createElement("a");
-        link.className = "btn";
-        link.textContent = "فتح المحتوى";
+        link.className = "btn file-link";
+        link.textContent =
+          /\.pdf(\?|$)/i.test(url.pathname)
+            ? "📄 فتح ملف PDF"
+            : "📂 فتح المحتوى";
+
         link.href = url.href;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.style.display = "inline-block";
-        link.style.textDecoration = "none";
+
         card.append(link);
+      } catch (error) {
+        console.warn("رابط محتوى غير صالح:", error);
       }
-    } catch (error) {}
+    }
 
     $("materials").append(card);
   });
 }
+
+// رفع ملف إلى Supabase Storage
+
+async function uploadMaterialFile(file) {
+  if (!file) return null;
+
+  const allowedTypes = [
+    "application/pdf",
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    throw new Error("نوع الملف غير مسموح. اختاري PDF أو صورة.");
+  }
+
+  if (file.size > MAX_FILE_SIZE) {
+    throw new Error("حجم الملف أكبر من 20 ميجابايت.");
+  }
+
+  const safeName = file.name
+    .replace(/[^\w.\-\u0600-\u06FF]/g, "_");
+
+  const path =
+    user.id + "/" + Date.now() + "-" + safeName;
+
+  const { data, error } = await db.storage
+    .from(BUCKET)
+    .upload(path, file, {
+      cacheControl: "3600",
+      upsert: false,
+      contentType: file.type
+    });
+
+  if (error) throw error;
+
+  const { data: publicData } = db.storage
+    .from(BUCKET)
+    .getPublicUrl(data.path);
+
+  return {
+    url: publicData.publicUrl,
+    path: data.path
+  };
+}
+
+// نشر محتوى جديد
+
+$("materialForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if (!user ||
+      user.email?.toLowerCase() !== TEACHER_EMAIL.toLowerCase()) {
+    showMsg("adminMsg", "غير مصرح.", true);
+    return;
+  }
+
+  const button = e.submitter;
+  button.disabled = true;
+
+  let uploadedPath = null;
+
+  try {
+    const file = $("materialFile").files[0];
+    const externalUrl = $("url").value.trim();
+
+    if (!file && !externalUrl) {
+      throw new Error("اختاري ملفاً أو اكتبي رابط المحتوى.");
+    }
+
+    let finalUrl = externalUrl;
+
+    if (file) {
+      showMsg("adminMsg", "جاري رفع الملف... انتظري قليلاً.");
+
+      const uploaded = await uploadMaterialFile(file);
+      finalUrl = uploaded.url;
+      uploadedPath = uploaded.path;
+    } else {
+      const parsed = new URL(externalUrl);
+
+      if (!["https:", "http:"].includes(parsed.protocol)) {
+        throw new Error("الرابط غير صالح.");
+      }
+    }
+
+    const item = {
+      type: $("type").value,
+      subject: $("subject").value,
+      grade: $("targetGrade").value,
+      system: $("targetSystem").value || null,
+      title: $("matTitle").value.trim(),
+      description: $("description").value.trim(),
+      url: finalUrl,
+      created_by: user.id
+    };
+
+    const { error } = await db
+      .from("materials")
+      .insert(item);
+
+    if (error) throw error;
+
+    e.target.reset();
+
+    showMsg("adminMsg", "تم نشر المحتوى بنجاح! ❤️");
+    await load();
+
+  } catch (error) {
+    // حذف الملف إذا فشل نشر بياناته
+    if (uploadedPath) {
+      await db.storage
+        .from(BUCKET)
+        .remove([uploadedPath]);
+    }
+
+    showMsg("adminMsg", error.message, true);
+
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// تصفية المحتوى
 
 $("tabs").addEventListener("click", e => {
   const button = e.target.closest("[data-type]");
@@ -301,42 +457,7 @@ $("tabs").addEventListener("click", e => {
   render();
 });
 
-$("materialForm").addEventListener("submit", async e => {
-  e.preventDefault();
-
-  if (!user || user.email.toLowerCase() !== TEACHER_EMAIL.toLowerCase()) {
-    showMsg("adminMsg", "غير مصرح.", true);
-    return;
-  }
-
-  const button = e.submitter;
-  button.disabled = true;
-
-  const item = {
-    type: $("type").value,
-    subject: $("subject").value,
-    grade: $("targetGrade").value,
-    system: $("targetSystem").value || null,
-    title: $("matTitle").value.trim(),
-    description: $("description").value.trim(),
-    url: $("url").value.trim(),
-    created_by: user.id
-  };
-
-  try {
-    const { error } = await db.from("materials").insert(item);
-
-    if (error) throw error;
-
-    e.target.reset();
-    showMsg("adminMsg", "تم نشر المحتوى بنجاح.");
-    await load();
-  } catch (error) {
-    showMsg("adminMsg", error.message, true);
-  } finally {
-    button.disabled = false;
-  }
-});
+// تسجيل الخروج
 
 async function logout() {
   if (db) await db.auth.signOut();
@@ -347,12 +468,9 @@ async function logout() {
   homePage();
 }
 
-(async function restoreSession() {
-  if (
-    SUPABASE_URL.includes("PUT_") ||
-    SUPABASE_KEY.includes("PUT_")
-  ) return;
+// استعادة جلسة الدخول
 
+(async function restoreSession() {
   if (!init()) return;
 
   const { data, error } = await db.auth.getSession();
