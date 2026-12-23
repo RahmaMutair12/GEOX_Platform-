@@ -188,9 +188,25 @@
       <label>وصف مختصر</label>
       <textarea id="description"></textarea>
 
-      <label>رابط المحتوى</label>
-      <input id="url" type="url" required
-      placeholder="https://">
+      <!-- رفع الملفات -->
+      <label>رفع ملف PDF أو صورة</label>
+      <input
+        id="materialFile"
+        type="file"
+        accept=".pdf,image/jpeg,image/png,image/webp,application/pdf"
+      >
+
+      <p class="upload-hint">
+        يمكنك اختيار ملف PDF أو صورة من هاتفك.
+        الحد الأقصى 20 ميجابايت.
+      </p>
+
+      <label>أو رابط خارجي (اختياري)</label>
+      <input
+        id="url"
+        type="url"
+        placeholder="https://"
+      >
 
       <button class="btn full">نشر المحتوى</button>
     </form>
