@@ -27,29 +27,53 @@ const icons = {
   note: "📖"
 };
 
-// إظهار وإخفاء كلمة المرور
+/* إظهار وإخفاء كلمة المرور */
 
 function togglePassword(inputId, button) {
   const input = $(inputId);
 
   if (!input) return;
 
-  const isHidden = input.type === "password";
+  const showing = input.type === "password";
 
-  input.type = isHidden ? "text" : "password";
+  input.type = showing ? "text" : "password";
 
-  button.textContent = isHidden ? "🙈" : "👁";
+  button.textContent = showing ? "🙈" : "👁️";
 
   button.setAttribute(
     "aria-label",
-    isHidden ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
+    showing ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
   );
+
+  button.setAttribute(
+    "aria-pressed",
+    showing ? "true" : "false"
+  );
+}
+
+function resetPasswordEyes() {
+  ["password", "loginPassword"].forEach(id => {
+    const input = $(id);
+
+    if (input) {
+      input.type = "password";
+    }
+  });
+
+  document.querySelectorAll(".toggle-password").forEach(button => {
+    button.textContent = "👁️";
+    button.setAttribute("aria-label", "إظهار كلمة المرور");
+    button.setAttribute("aria-pressed", "false");
+  });
 }
 
 function showMsg(id, message, error = false) {
   $(id).textContent = message;
   $(id).classList.remove("hidden", "error");
-  if (error) $(id).classList.add("error");
+
+  if (error) {
+    $(id).classList.add("error");
+  }
 }
 
 function init() {
@@ -68,10 +92,15 @@ function init() {
   return true;
 }
 
+/* التنقل بين الصفحات */
+
 function homePage() {
   $("auth").classList.add("hidden");
   $("dashboard").classList.add("hidden");
   $("home").classList.remove("hidden");
+
+  resetPasswordEyes();
+
   window.scrollTo(0, 0);
 }
 
@@ -92,22 +121,16 @@ function setMode(mode) {
 
   $("authMsg").classList.add("hidden");
 
-  // إعادة إخفاء كلمة المرور عند تبديل النماذج
-  ["password", "loginPassword"].forEach(id => {
-    const input = $(id);
-    if (input) input.type = "password";
-  });
-
-  document.querySelectorAll(".toggle-password").forEach(button => {
-    button.textContent = "👁";
-  });
+  resetPasswordEyes();
 }
 
 function authPage(mode) {
   $("home").classList.add("hidden");
   $("dashboard").classList.add("hidden");
   $("auth").classList.remove("hidden");
+
   setMode(mode);
+
   window.scrollTo(0, 0);
 }
 
@@ -118,29 +141,39 @@ function switchAuth() {
   setMode(signupHidden ? "signup" : "login");
 }
 
+/* اختيار الصف الدراسي */
+
 $("grade").addEventListener("change", () => {
   const second = $("grade").value === "تانية ثانوي";
 
   $("systemBox").classList.toggle("hidden", !second);
   $("system").required = second;
 
-  if (!second) $("system").value = "";
+  if (!second) {
+    $("system").value = "";
+  }
 });
 
+/* المواد حسب الصف والنظام */
+
 function subjectsFor(grade, system) {
-  if (grade === "أولى ثانوي") return ["التاريخ"];
+  if (grade === "أولى ثانوي") {
+    return ["التاريخ"];
+  }
 
   if (grade === "تانية ثانوي") {
     if (system === "بكالوريا") return ["التاريخ"];
     if (system === "عام") return ["التاريخ", "الجغرافيا"];
   }
 
-  if (grade === "تالتة ثانوي") return ["الجغرافيا"];
+  if (grade === "تالتة ثانوي") {
+    return ["الجغرافيا"];
+  }
 
   return [];
 }
 
-// إنشاء حساب طالب
+/* إنشاء حساب طالب */
 
 $("signup").addEventListener("submit", async e => {
   e.preventDefault();
@@ -153,7 +186,9 @@ $("signup").addEventListener("submit", async e => {
   try {
     const { data, error } = await db.auth.signUp({
       email: $("email").value.trim().toLowerCase(),
+
       password: $("password").value,
+
       options: {
         data: {
           full_name: $("name").value.trim(),
@@ -173,14 +208,16 @@ $("signup").addEventListener("submit", async e => {
         "تم إنشاء الحساب. قد تحتاجين لتأكيد البريد الإلكتروني حسب إعدادات Supabase."
       );
     }
+
   } catch (error) {
     showMsg("authMsg", error.message, true);
+
   } finally {
     button.disabled = false;
   }
 });
 
-// تسجيل الدخول
+/* تسجيل الدخول */
 
 $("login").addEventListener("submit", async e => {
   e.preventDefault();
@@ -199,14 +236,16 @@ $("login").addEventListener("submit", async e => {
     if (error) throw error;
 
     await dashboard(data.user);
+
   } catch (error) {
     showMsg("authMsg", error.message, true);
+
   } finally {
     button.disabled = false;
   }
 });
 
-// لوحة الطالب والمستر
+/* لوحة الطالب والمستر */
 
 async function dashboard(u) {
   user = u;
@@ -221,7 +260,8 @@ async function dashboard(u) {
   $("auth").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
 
-  $("welcome").textContent = "أهلاً يا " + profile.full_name;
+  $("welcome").textContent =
+    "أهلاً يا " + profile.full_name;
 
   $("meta").textContent =
     "الصف الدراسي: " + profile.grade +
@@ -237,10 +277,11 @@ async function dashboard(u) {
   $("admin").classList.toggle("hidden", !isTeacher);
 
   await load();
+
   window.scrollTo(0, 0);
 }
 
-// تحميل المحتوى
+/* تحميل المحتوى */
 
 async function load() {
   $("materials").textContent = "جاري تحميل المحتوى...";
@@ -253,14 +294,16 @@ async function load() {
   if (error) {
     $("materials").textContent =
       "تعذر تحميل المحتوى. تأكدي من إعداد جدول materials.";
+
     return;
   }
 
   items = data || [];
+
   render();
 }
 
-// عرض المحتوى للطلاب
+/* عرض المحتوى للطلاب */
 
 function render() {
   if (!profile) return;
@@ -281,9 +324,12 @@ function render() {
 
   if (!list.length) {
     const empty = document.createElement("div");
+
     empty.className = "empty";
     empty.textContent = "لا يوجد محتوى مضاف حالياً.";
+
     $("materials").append(empty);
+
     return;
   }
 
@@ -292,15 +338,18 @@ function render() {
     card.className = "card";
 
     const title = document.createElement("h3");
+
     title.textContent =
       (icons[x.type] || "📘") + " " + x.title;
 
     const info = document.createElement("p");
+
     info.textContent =
       (types[x.type] || "محتوى") +
       " · " + x.subject + " · " + x.grade;
 
     const desc = document.createElement("p");
+
     desc.textContent =
       x.description || "محتوى تعليمي من GEOX";
 
@@ -319,15 +368,19 @@ function render() {
 
         if (isImage) {
           const img = document.createElement("img");
+
           img.src = url.href;
           img.alt = x.title;
           img.className = "material-image";
           img.loading = "lazy";
+
           card.append(img);
         }
 
         const link = document.createElement("a");
+
         link.className = "btn file-link";
+
         link.textContent =
           /\.pdf(\?|$)/i.test(url.pathname)
             ? "📄 فتح ملف PDF"
@@ -338,6 +391,7 @@ function render() {
         link.rel = "noopener noreferrer";
 
         card.append(link);
+
       } catch (error) {
         console.warn("رابط محتوى غير صالح:", error);
       }
@@ -347,7 +401,7 @@ function render() {
   });
 }
 
-// رفع ملف إلى Supabase Storage
+/* رفع ملف إلى Supabase Storage */
 
 async function uploadMaterialFile(file) {
   if (!file) return null;
@@ -393,13 +447,15 @@ async function uploadMaterialFile(file) {
   };
 }
 
-// نشر محتوى جديد
+/* نشر محتوى جديد */
 
 $("materialForm").addEventListener("submit", async e => {
   e.preventDefault();
 
-  if (!user ||
-      user.email?.toLowerCase() !== TEACHER_EMAIL.toLowerCase()) {
+  if (
+    !user ||
+    user.email?.toLowerCase() !== TEACHER_EMAIL.toLowerCase()
+  ) {
     showMsg("adminMsg", "غير مصرح.", true);
     return;
   }
@@ -423,8 +479,10 @@ $("materialForm").addEventListener("submit", async e => {
       showMsg("adminMsg", "جاري رفع الملف... انتظري قليلاً.");
 
       const uploaded = await uploadMaterialFile(file);
+
       finalUrl = uploaded.url;
       uploadedPath = uploaded.path;
+
     } else {
       const parsed = new URL(externalUrl);
 
@@ -453,6 +511,7 @@ $("materialForm").addEventListener("submit", async e => {
     e.target.reset();
 
     showMsg("adminMsg", "تم نشر المحتوى بنجاح! ❤️");
+
     await load();
 
   } catch (error) {
@@ -469,10 +528,11 @@ $("materialForm").addEventListener("submit", async e => {
   }
 });
 
-// تصفية المحتوى
+/* تصفية المحتوى */
 
 $("tabs").addEventListener("click", e => {
   const button = e.target.closest("[data-type]");
+
   if (!button) return;
 
   filter = button.dataset.type;
@@ -484,18 +544,21 @@ $("tabs").addEventListener("click", e => {
   render();
 });
 
-// تسجيل الخروج
+/* تسجيل الخروج */
 
 async function logout() {
-  if (db) await db.auth.signOut();
+  if (db) {
+    await db.auth.signOut();
+  }
 
   user = null;
   profile = null;
   items = [];
+
   homePage();
 }
 
-// استعادة جلسة الدخول
+/* استعادة جلسة الدخول */
 
 (async function restoreSession() {
   if (!init()) return;
