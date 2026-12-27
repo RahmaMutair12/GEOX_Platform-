@@ -1,3 +1,7 @@
+// =====================================
+// GEOX - EDUCATIONAL PLATFORM
+// =====================================
+
 const SUPABASE_URL = "https://siyvgydnbgkvntriexev.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Zdfe3NdiDG4W6F9N0G_hQg_wO2oOfXI";
 
@@ -27,45 +31,9 @@ const icons = {
   note: "📖"
 };
 
-/* إظهار وإخفاء كلمة المرور */
-
-function togglePassword(inputId, button) {
-  const input = $(inputId);
-
-  if (!input) return;
-
-  const showing = input.type === "password";
-
-  input.type = showing ? "text" : "password";
-
-  button.textContent = showing ? "🙈" : "👁️";
-
-  button.setAttribute(
-    "aria-label",
-    showing ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
-  );
-
-  button.setAttribute(
-    "aria-pressed",
-    showing ? "true" : "false"
-  );
-}
-
-function resetPasswordEyes() {
-  ["password", "loginPassword"].forEach(id => {
-    const input = $(id);
-
-    if (input) {
-      input.type = "password";
-    }
-  });
-
-  document.querySelectorAll(".toggle-password").forEach(button => {
-    button.textContent = "👁️";
-    button.setAttribute("aria-label", "إظهار كلمة المرور");
-    button.setAttribute("aria-pressed", "false");
-  });
-}
+// =====================================
+// الرسائل
+// =====================================
 
 function showMsg(id, message, error = false) {
   $(id).textContent = message;
@@ -75,6 +43,10 @@ function showMsg(id, message, error = false) {
     $(id).classList.add("error");
   }
 }
+
+// =====================================
+// تشغيل Supabase
+// =====================================
 
 function init() {
   if (db) return true;
@@ -92,14 +64,34 @@ function init() {
   return true;
 }
 
-/* التنقل بين الصفحات */
+// =====================================
+// إظهار وإخفاء كلمة المرور
+// =====================================
+
+function togglePassword(id, button) {
+  const input = $(id);
+
+  if (!input) return;
+
+  if (input.type === "password") {
+    input.type = "text";
+    button.textContent = "🙈";
+    button.setAttribute("aria-label", "إخفاء كلمة المرور");
+  } else {
+    input.type = "password";
+    button.textContent = "👁";
+    button.setAttribute("aria-label", "إظهار كلمة المرور");
+  }
+}
+
+// =====================================
+// التنقل
+// =====================================
 
 function homePage() {
   $("auth").classList.add("hidden");
   $("dashboard").classList.add("hidden");
   $("home").classList.remove("hidden");
-
-  resetPasswordEyes();
 
   window.scrollTo(0, 0);
 }
@@ -120,8 +112,6 @@ function setMode(mode) {
     signup ? "تسجيل الدخول" : "إنشاء حساب";
 
   $("authMsg").classList.add("hidden");
-
-  resetPasswordEyes();
 }
 
 function authPage(mode) {
@@ -130,7 +120,6 @@ function authPage(mode) {
   $("auth").classList.remove("hidden");
 
   setMode(mode);
-
   window.scrollTo(0, 0);
 }
 
@@ -141,7 +130,9 @@ function switchAuth() {
   setMode(signupHidden ? "signup" : "login");
 }
 
-/* اختيار الصف الدراسي */
+// =====================================
+// الصف الدراسي
+// =====================================
 
 $("grade").addEventListener("change", () => {
   const second = $("grade").value === "تانية ثانوي";
@@ -153,8 +144,6 @@ $("grade").addEventListener("change", () => {
     $("system").value = "";
   }
 });
-
-/* المواد حسب الصف والنظام */
 
 function subjectsFor(grade, system) {
   if (grade === "أولى ثانوي") {
@@ -173,7 +162,54 @@ function subjectsFor(grade, system) {
   return [];
 }
 
-/* إنشاء حساب طالب */
+// =====================================
+// اختيار الملف من الهاتف
+// =====================================
+
+$("materialFile").addEventListener("change", () => {
+  const file = $("materialFile").files[0];
+
+  $("fileName").textContent = file
+    ? "📎 " + file.name
+    : "لم يتم اختيار ملف";
+});
+
+// =====================================
+// التحقق من نوع الملف
+// =====================================
+
+function getFileKind(file) {
+  const extension = file.name.split(".").pop().toLowerCase();
+
+  if (
+    file.type === "application/pdf" ||
+    extension === "pdf"
+  ) {
+    return "pdf";
+  }
+
+  if (
+    ["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+    ["jpg", "jpeg", "png", "webp"].includes(extension)
+  ) {
+    return "image";
+  }
+
+  if (
+    ["video/mp4", "video/webm"].includes(file.type) ||
+    ["mp4", "webm"].includes(extension)
+  ) {
+    return "video";
+  }
+
+  throw new Error(
+    "نوع الملف غير مسموح. اختاري PDF أو صورة أو فيديو MP4 أو WebM."
+  );
+}
+
+// =====================================
+// إنشاء حساب طالب
+// =====================================
 
 $("signup").addEventListener("submit", async e => {
   e.preventDefault();
@@ -205,7 +241,7 @@ $("signup").addEventListener("submit", async e => {
     } else {
       showMsg(
         "authMsg",
-        "تم إنشاء الحساب. قد تحتاجين لتأكيد البريد الإلكتروني حسب إعدادات Supabase."
+        "تم إنشاء الحساب. راجعي بريدك الإلكتروني إذا طلب Supabase تأكيد الحساب."
       );
     }
 
@@ -217,7 +253,9 @@ $("signup").addEventListener("submit", async e => {
   }
 });
 
-/* تسجيل الدخول */
+// =====================================
+// تسجيل الدخول
+// =====================================
 
 $("login").addEventListener("submit", async e => {
   e.preventDefault();
@@ -245,7 +283,9 @@ $("login").addEventListener("submit", async e => {
   }
 });
 
-/* لوحة الطالب والمستر */
+// =====================================
+// لوحة الطالب والمستر
+// =====================================
 
 async function dashboard(u) {
   user = u;
@@ -281,7 +321,9 @@ async function dashboard(u) {
   window.scrollTo(0, 0);
 }
 
-/* تحميل المحتوى */
+// =====================================
+// تحميل المحتوى
+// =====================================
 
 async function load() {
   $("materials").textContent = "جاري تحميل المحتوى...";
@@ -293,7 +335,7 @@ async function load() {
 
   if (error) {
     $("materials").textContent =
-      "تعذر تحميل المحتوى. تأكدي من إعداد جدول materials.";
+      "تعذر تحميل المحتوى. راجعي إعداد جدول materials وصلاحياته.";
 
     return;
   }
@@ -303,7 +345,83 @@ async function load() {
   render();
 }
 
-/* عرض المحتوى للطلاب */
+// =====================================
+// عرض الفيديوهات والصور والملفات
+// =====================================
+
+function renderMedia(url, title, card) {
+  try {
+    const parsed = new URL(url);
+
+    if (!["https:", "http:"].includes(parsed.protocol)) {
+      return;
+    }
+
+    const path = decodeURIComponent(parsed.pathname);
+
+    const isVideo = /\.(mp4|webm)$/i.test(path);
+    const isImage = /\.(jpg|jpeg|png|webp)$/i.test(path);
+    const isPDF = /\.pdf$/i.test(path);
+
+    if (isVideo) {
+      const video = document.createElement("video");
+
+      video.className = "material-video";
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+
+      const source = document.createElement("source");
+      source.src = parsed.href;
+
+      source.type = path.toLowerCase().endsWith(".webm")
+        ? "video/webm"
+        : "video/mp4";
+
+      video.append(source);
+
+      const fallback = document.createElement("p");
+      fallback.textContent =
+        "متصفحك لا يدعم تشغيل هذا الفيديو.";
+
+      video.append(fallback);
+
+      card.append(video);
+
+    } else if (isImage) {
+      const img = document.createElement("img");
+
+      img.src = parsed.href;
+      img.alt = title;
+      img.className = "material-image";
+      img.loading = "lazy";
+
+      card.append(img);
+    }
+
+    const link = document.createElement("a");
+
+    link.className = "file-link";
+    link.textContent = isVideo
+      ? "🎬 فتح الفيديو في نافذة جديدة"
+      : isPDF
+        ? "📄 فتح ملف PDF"
+        : "📂 فتح المحتوى";
+
+    link.href = parsed.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    card.append(link);
+
+  } catch (error) {
+    console.warn("رابط محتوى غير صالح:", error);
+  }
+}
+
+// =====================================
+// عرض المحتوى للطلاب
+// =====================================
 
 function render() {
   if (!profile) return;
@@ -346,7 +464,8 @@ function render() {
 
     info.textContent =
       (types[x.type] || "محتوى") +
-      " · " + x.subject + " · " + x.grade;
+      " · " + x.subject +
+      " · " + x.grade;
 
     const desc = document.createElement("p");
 
@@ -356,73 +475,32 @@ function render() {
     card.append(title, info, desc);
 
     if (x.url) {
-      try {
-        const url = new URL(x.url);
-
-        if (!["https:", "http:"].includes(url.protocol)) {
-          throw new Error("رابط غير صالح");
-        }
-
-        const isImage =
-          /\.(jpg|jpeg|png|webp)(\?|$)/i.test(url.pathname);
-
-        if (isImage) {
-          const img = document.createElement("img");
-
-          img.src = url.href;
-          img.alt = x.title;
-          img.className = "material-image";
-          img.loading = "lazy";
-
-          card.append(img);
-        }
-
-        const link = document.createElement("a");
-
-        link.className = "btn file-link";
-
-        link.textContent =
-          /\.pdf(\?|$)/i.test(url.pathname)
-            ? "📄 فتح ملف PDF"
-            : "📂 فتح المحتوى";
-
-        link.href = url.href;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-
-        card.append(link);
-
-      } catch (error) {
-        console.warn("رابط محتوى غير صالح:", error);
-      }
+      renderMedia(x.url, x.title, card);
     }
 
     $("materials").append(card);
   });
 }
 
-/* رفع ملف إلى Supabase Storage */
+// =====================================
+// رفع الملفات إلى Supabase Storage
+// =====================================
 
 async function uploadMaterialFile(file) {
   if (!file) return null;
 
-  const allowedTypes = [
-    "application/pdf",
-    "image/jpeg",
-    "image/png",
-    "image/webp"
-  ];
-
-  if (!allowedTypes.includes(file.type)) {
-    throw new Error("نوع الملف غير مسموح. اختاري PDF أو صورة.");
-  }
+  const kind = getFileKind(file);
 
   if (file.size > MAX_FILE_SIZE) {
-    throw new Error("حجم الملف أكبر من 20 ميجابايت.");
+    throw new Error(
+      "حجم الملف أكبر من 20 ميجابايت. اختاري ملفاً أصغر."
+    );
   }
 
-  const safeName = file.name
-    .replace(/[^\w.\-\u0600-\u06FF]/g, "_");
+  const safeName = file.name.replace(
+    /[^\w.\-\u0600-\u06FF]/g,
+    "_"
+  );
 
   const path =
     user.id + "/" + Date.now() + "-" + safeName;
@@ -432,7 +510,7 @@ async function uploadMaterialFile(file) {
     .upload(path, file, {
       cacheControl: "3600",
       upsert: false,
-      contentType: file.type
+      contentType: file.type || undefined
     });
 
   if (error) throw error;
@@ -443,19 +521,21 @@ async function uploadMaterialFile(file) {
 
   return {
     url: publicData.publicUrl,
-    path: data.path
+    path: data.path,
+    kind: kind
   };
 }
 
-/* نشر محتوى جديد */
+// =====================================
+// نشر محتوى جديد
+// =====================================
 
 $("materialForm").addEventListener("submit", async e => {
   e.preventDefault();
 
-  if (
-    !user ||
-    user.email?.toLowerCase() !== TEACHER_EMAIL.toLowerCase()
-  ) {
+  if (!user ||
+      user.email?.toLowerCase() !== TEACHER_EMAIL.toLowerCase()) {
+
     showMsg("adminMsg", "غير مصرح.", true);
     return;
   }
@@ -470,13 +550,18 @@ $("materialForm").addEventListener("submit", async e => {
     const externalUrl = $("url").value.trim();
 
     if (!file && !externalUrl) {
-      throw new Error("اختاري ملفاً أو اكتبي رابط المحتوى.");
+      throw new Error(
+        "اختاري ملفاً أو اكتبي رابط المحتوى."
+      );
     }
 
     let finalUrl = externalUrl;
 
     if (file) {
-      showMsg("adminMsg", "جاري رفع الملف... انتظري قليلاً.");
+      showMsg(
+        "adminMsg",
+        "جاري رفع الملف إلى GEOX... انتظري قليلاً."
+      );
 
       const uploaded = await uploadMaterialFile(file);
 
@@ -510,25 +595,37 @@ $("materialForm").addEventListener("submit", async e => {
 
     e.target.reset();
 
-    showMsg("adminMsg", "تم نشر المحتوى بنجاح! ❤️");
+    $("fileName").textContent = "لم يتم اختيار ملف";
+
+    showMsg(
+      "adminMsg",
+      "تم نشر المحتوى بنجاح! ❤️"
+    );
 
     await load();
 
   } catch (error) {
+
     if (uploadedPath) {
       await db.storage
         .from(BUCKET)
         .remove([uploadedPath]);
     }
 
-    showMsg("adminMsg", error.message, true);
+    showMsg(
+      "adminMsg",
+      error.message,
+      true
+    );
 
   } finally {
     button.disabled = false;
   }
 });
 
-/* تصفية المحتوى */
+// =====================================
+// تصفية المحتوى
+// =====================================
 
 $("tabs").addEventListener("click", e => {
   const button = e.target.closest("[data-type]");
@@ -544,7 +641,9 @@ $("tabs").addEventListener("click", e => {
   render();
 });
 
-/* تسجيل الخروج */
+// =====================================
+// تسجيل الخروج
+// =====================================
 
 async function logout() {
   if (db) {
@@ -554,11 +653,14 @@ async function logout() {
   user = null;
   profile = null;
   items = [];
+  filter = "all";
 
   homePage();
 }
 
-/* استعادة جلسة الدخول */
+// =====================================
+// استعادة جلسة تسجيل الدخول
+// =====================================
 
 (async function restoreSession() {
   if (!init()) return;
