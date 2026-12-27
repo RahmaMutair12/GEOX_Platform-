@@ -27,7 +27,7 @@ button {
   cursor: pointer;
 }
 
-/* الهيدر واللوجو */
+/* الهيدر */
 
 .top {
   position: sticky;
@@ -38,7 +38,7 @@ button {
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 5;
+  z-index: 100;
   box-shadow: 0 4px 15px #0002;
 }
 
@@ -127,6 +127,8 @@ h1 em {
   margin-top: 22px;
 }
 
+/* الأزرار */
+
 .btn {
   border: 0;
   border-radius: 13px;
@@ -149,6 +151,11 @@ h1 em {
 .full {
   width: 100%;
   margin-top: 16px;
+}
+
+.btn:disabled {
+  opacity: .6;
+  cursor: wait;
 }
 
 .title {
@@ -192,7 +199,7 @@ h1 em {
   display: none !important;
 }
 
-/* تسجيل الدخول وإنشاء الحساب */
+/* تسجيل الدخول */
 
 .panel {
   max-width: 600px;
@@ -226,6 +233,43 @@ textarea {
   min-height: 80px;
 }
 
+/* عين كلمة المرور داخل المستطيل */
+
+.password-box {
+  position: relative;
+  width: 100%;
+  direction: ltr;
+}
+
+.password-box input {
+  width: 100%;
+  padding-left: 58px;
+  padding-right: 13px;
+  direction: rtl;
+  background: #e8f0ff;
+  border: 2px solid #d9c4a3;
+}
+
+.toggle-password {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  border: none;
+  background: transparent;
+  font-size: 23px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* الرسائل */
+
 .msg {
   padding: 12px;
   background: #fff8ec;
@@ -237,71 +281,6 @@ textarea {
 .error {
   color: #a32626;
   border: 1px solid #dd9999;
-}
-
-/* عين كلمة المرور - داخل المستطيل على الشمال */
-
-.panel .password-box {
-  position: relative !important;
-  display: block !important;
-  width: 100% !important;
-  height: 62px;
-  margin: 0;
-  padding: 0;
-}
-
-.panel .password-box input {
-  display: block;
-  width: 100% !important;
-  height: 62px !important;
-  margin: 0 !important;
-  padding: 13px 15px 13px 58px !important;
-  border: 1px solid #d9c4a3;
-  border-radius: 10px;
-  background: #fff8ec;
-  color: var(--ink);
-  direction: ltr;
-  text-align: right;
-}
-
-.panel .password-box .toggle-password {
-  position: absolute !important;
-  left: 10px !important;
-  right: auto !important;
-  top: 50% !important;
-  bottom: auto !important;
-  transform: translateY(-50%) !important;
-
-  width: 38px !important;
-  height: 38px !important;
-  min-width: 38px !important;
-
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-
-  margin: 0 !important;
-  padding: 0 !important;
-
-  border: none !important;
-  border-radius: 8px !important;
-  outline: none !important;
-
-  background: transparent !important;
-  color: #4b2d1b !important;
-
-  font-size: 22px !important;
-  line-height: 1 !important;
-
-  appearance: none !important;
-  -webkit-appearance: none !important;
-
-  cursor: pointer !important;
-  z-index: 20 !important;
-}
-
-.panel .password-box .toggle-password:hover {
-  background: #efe0c6 !important;
 }
 
 /* لوحة الطالب */
@@ -342,6 +321,11 @@ textarea {
 .card {
   text-align: right;
   border-right: 5px solid var(--gold);
+  overflow: hidden;
+}
+
+.card h3 {
+  color: var(--brown);
 }
 
 /* لوحة المدرس */
@@ -354,6 +338,11 @@ textarea {
   margin: 20px 0;
 }
 
+.admin h2 {
+  color: var(--brown);
+  text-align: center;
+}
+
 .empty {
   grid-column: 1/-1;
   text-align: center;
@@ -363,42 +352,83 @@ textarea {
   border-radius: 14px;
 }
 
-/* رفع الملفات */
+/* منطقة رفع الملفات */
+
+.upload-area {
+  margin-top: 20px;
+  padding: 22px;
+  border: 2px dashed var(--gold);
+  border-radius: 17px;
+  background: #fff8ec;
+  text-align: center;
+}
+
+.upload-icon {
+  font-size: 45px;
+}
+
+.upload-area h3 {
+  color: var(--brown);
+}
+
+.upload-area p {
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.file-label {
+  display: inline-block;
+  padding: 13px 25px;
+  background: var(--brown);
+  color: white;
+  border-radius: 12px;
+  cursor: pointer;
+}
 
 #materialFile {
-  padding: 15px;
-  border: 2px dashed var(--gold);
-  background: #fff8ec;
-  cursor: pointer;
+  display: none;
+}
+
+.file-name {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--brown);
+  overflow-wrap: anywhere;
 }
 
 .upload-hint {
   color: var(--muted);
   font-size: 13px;
   line-height: 1.8;
-  margin-top: 7px;
+  margin-top: 10px;
 }
 
-.material-image {
+/* الصور والفيديوهات */
+
+.material-image,
+.material-video {
   width: 100%;
-  max-height: 260px;
+  display: block;
+  max-height: 320px;
   object-fit: contain;
   border-radius: 12px;
   margin: 12px 0;
-  background: white;
+  background: #21170f;
+}
+
+.material-video {
+  max-height: 400px;
 }
 
 .file-link {
   display: inline-block;
   text-decoration: none;
   margin-top: 10px;
-  color: var(--brown);
+  color: white;
+  background: var(--brown);
+  padding: 11px 16px;
+  border-radius: 10px;
   font-weight: bold;
-}
-
-.file-type {
-  color: var(--muted);
-  font-size: 13px;
 }
 
 /* الفوتر */
@@ -447,5 +477,13 @@ footer {
 
   .top {
     padding: 8px 4%;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+
+  .material-video {
+    max-height: 250px;
   }
 }
