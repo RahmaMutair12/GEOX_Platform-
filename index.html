@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#352014">
 <title>GEOX | أ محمد بدر</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="top">
   <div class="brand">
-    <img src="./geox-logo.png" class="brand-logo" alt="شعار GEOX أ محمد بدر">
+    <img src="./geox-logo.png" class="brand-logo" alt="GEOX">
     <small>منصة التاريخ والجغرافيا | أ محمد بدر</small>
   </div>
 </header>
@@ -72,8 +72,11 @@
   </div>
 </section>
 
+<!-- تسجيل الدخول وإنشاء الحساب -->
+
 <section id="auth" class="hidden">
   <div class="panel">
+
     <button type="button" class="btn light" onclick="homePage()">
       الرئيسية
     </button>
@@ -81,6 +84,7 @@
     <h2 id="authTitle">إنشاء حساب جديد</h2>
 
     <form id="signup">
+
       <label>اسم الطالب</label>
       <input id="name" required placeholder="اكتب اسمك بالكامل">
 
@@ -102,89 +106,92 @@
       </div>
 
       <label>البريد الإلكتروني</label>
-      <input id="email" type="email" required placeholder="example@email.com">
+      <input id="email" type="email" required
+        placeholder="example@email.com">
 
       <label>كلمة المرور</label>
-      <div class="password-box">
-        <input
-          id="password"
-          type="password"
-          minlength="6"
-          required
-          placeholder="6 أحرف على الأقل"
-          autocomplete="new-password"
-        >
 
-        <button
-          type="button"
-          class="toggle-password"
+      <div class="password-box">
+        <input id="password" type="password"
+          minlength="6" required
+          placeholder="6 أحرف على الأقل">
+
+        <button type="button" class="toggle-password"
           onclick="togglePassword('password', this)"
-          aria-label="إظهار كلمة المرور"
-          aria-pressed="false"
-        >👁️</button>
+          aria-label="إظهار كلمة المرور">
+          👁
+        </button>
       </div>
 
-      <button type="submit" class="btn full">إنشاء الحساب</button>
+      <button type="submit" class="btn full">
+        إنشاء الحساب
+      </button>
     </form>
 
     <form id="login" class="hidden">
+
       <label>البريد الإلكتروني</label>
-      <input
-        id="loginEmail"
-        type="email"
-        required
-        placeholder="البريد الإلكتروني"
-        autocomplete="username"
-      >
+      <input id="loginEmail" type="email" required
+        placeholder="البريد الإلكتروني">
 
       <label>كلمة المرور</label>
-      <div class="password-box">
-        <input
-          id="loginPassword"
-          type="password"
-          required
-          placeholder="اكتب كلمة المرور"
-          autocomplete="current-password"
-        >
 
-        <button
-          type="button"
-          class="toggle-password"
+      <div class="password-box">
+        <input id="loginPassword" type="password" required
+          placeholder="اكتب كلمة المرور">
+
+        <button type="button" class="toggle-password"
           onclick="togglePassword('loginPassword', this)"
-          aria-label="إظهار كلمة المرور"
-          aria-pressed="false"
-        >👁️</button>
+          aria-label="إظهار كلمة المرور">
+          👁
+        </button>
       </div>
 
-      <button type="submit" class="btn gold full">تسجيل الدخول</button>
+      <button type="submit" class="btn gold full">
+        تسجيل الدخول
+      </button>
     </form>
 
     <div id="authMsg" class="msg hidden"></div>
 
     <p class="sub">
       <span id="switchLabel">عندك حساب بالفعل؟</span>
-      <button
-        type="button"
-        class="btn light"
-        onclick="switchAuth()"
-        id="switchBtn"
-      >تسجيل الدخول</button>
+
+      <button type="button" class="btn light"
+        onclick="switchAuth()" id="switchBtn">
+        تسجيل الدخول
+      </button>
     </p>
+
   </div>
 </section>
 
+<!-- لوحة التحكم -->
+
 <section id="dashboard" class="hidden">
+
   <div class="dash">
     <h2 id="welcome">أهلاً بك في GEOX</h2>
     <p id="meta"></p>
     <p id="subjects"></p>
-    <button class="btn gold" onclick="logout()">تسجيل الخروج</button>
+
+    <button class="btn gold" onclick="logout()">
+      تسجيل الخروج
+    </button>
   </div>
 
+  <!-- لوحة المدرس -->
+
   <div id="admin" class="admin hidden">
+
     <h2>لوحة المدرس</h2>
 
+    <p class="sub">
+      أضف المحاضرات والمذكرات والصور والفيديوهات لطلابك.
+    </p>
+
     <form id="materialForm">
+
       <label>نوع المحتوى</label>
       <select id="type">
         <option value="lecture">محاضرة</option>
@@ -215,30 +222,52 @@
       </select>
 
       <label>عنوان المحتوى</label>
-      <input id="matTitle" required>
+      <input id="matTitle" required
+        placeholder="مثال: الدرس الأول">
 
       <label>وصف مختصر</label>
-      <textarea id="description"></textarea>
+      <textarea id="description"
+        placeholder="اكتب وصف المحتوى..."></textarea>
 
-      <label>رفع ملف PDF أو صورة</label>
-      <input
-        id="materialFile"
-        type="file"
-        accept=".pdf,image/jpeg,image/png,image/webp,application/pdf"
-      >
+      <div class="upload-area">
 
-      <p class="upload-hint">
-        يمكنك اختيار ملف PDF أو صورة من هاتفك.
-        الحد الأقصى 20 ميجابايت.
-      </p>
+        <div class="upload-icon">📂</div>
+
+        <h3>رفع ملف من الهاتف</h3>
+
+        <p>
+          اختاري PDF أو صورة أو فيديو MP4 أو WebM.
+        </p>
+
+        <label class="file-label" for="materialFile">
+          اختيار ملف
+        </label>
+
+        <input id="materialFile" type="file"
+          accept=".pdf,.jpg,.jpeg,.png,.webp,.mp4,.webm,application/pdf,image/jpeg,image/png,image/webp,video/mp4,video/webm">
+
+        <div id="fileName" class="file-name">
+          لم يتم اختيار ملف
+        </div>
+
+        <p class="upload-hint">
+          الحد الأقصى للملف الواحد 20 ميجابايت.
+        </p>
+
+      </div>
 
       <label>أو رابط خارجي (اختياري)</label>
-      <input id="url" type="url" placeholder="https://">
+      <input id="url" type="url"
+        placeholder="https://">
 
-      <button type="submit" class="btn full">نشر المحتوى</button>
+      <button type="submit" class="btn full">
+        نشر المحتوى
+      </button>
+
     </form>
 
     <div id="adminMsg" class="msg hidden"></div>
+
   </div>
 
   <h2 class="title">محتواك التعليمي</h2>
@@ -252,14 +281,17 @@
   </div>
 
   <div id="materials" class="cards"></div>
+
 </section>
 
 </main>
 
-<footer>جميع الحقوق محفوظة © GEOX — أ محمد بدر</footer>
+<footer>
+  جميع الحقوق محفوظة © GEOX — أ محمد بدر
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./script.js?v=3"></script>
+<script src="./script.js"></script>
 
 </body>
 </html>
