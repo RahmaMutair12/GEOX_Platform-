@@ -1,4 +1,3 @@
-
 :root {
   --bg: #ead8bb;
   --paper: #f8edda;
@@ -240,6 +239,43 @@ textarea {
   border: 1px solid #dd9999;
 }
 
+/* خاصية إظهار وإخفاء كلمة المرور */
+
+.password-box {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.password-box input {
+  padding-left: 55px;
+  direction: ltr;
+  text-align: right;
+}
+
+.toggle-password {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 9px;
+  background: #efe0c6;
+  color: #4b2d1b;
+  cursor: pointer;
+  font-size: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toggle-password:hover {
+  background: #e5d0aa;
+}
+
 /* لوحة الطالب */
 
 .dash {
@@ -299,7 +335,7 @@ textarea {
   border-radius: 14px;
 }
 
-/* رفع الملفات في GEOX */
+/* رفع الملفات */
 
 #materialFile {
   padding: 15px;
