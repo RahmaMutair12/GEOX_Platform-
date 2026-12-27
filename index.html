@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#352014">
 <title>GEOX | أ محمد بدر</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -106,14 +106,22 @@
 
       <label>كلمة المرور</label>
       <div class="password-box">
-        <input id="password" type="password"
-          minlength="6" required
-          placeholder="6 أحرف على الأقل">
-        <button type="button" class="toggle-password"
+        <input
+          id="password"
+          type="password"
+          minlength="6"
+          required
+          placeholder="6 أحرف على الأقل"
+          autocomplete="new-password"
+        >
+
+        <button
+          type="button"
+          class="toggle-password"
           onclick="togglePassword('password', this)"
-          aria-label="إظهار كلمة المرور">
-          👁
-        </button>
+          aria-label="إظهار كلمة المرور"
+          aria-pressed="false"
+        >👁️</button>
       </div>
 
       <button type="submit" class="btn full">إنشاء الحساب</button>
@@ -121,17 +129,31 @@
 
     <form id="login" class="hidden">
       <label>البريد الإلكتروني</label>
-      <input id="loginEmail" type="email" required placeholder="البريد الإلكتروني">
+      <input
+        id="loginEmail"
+        type="email"
+        required
+        placeholder="البريد الإلكتروني"
+        autocomplete="username"
+      >
 
       <label>كلمة المرور</label>
       <div class="password-box">
-        <input id="loginPassword" type="password" required
-          placeholder="اكتب كلمة المرور">
-        <button type="button" class="toggle-password"
+        <input
+          id="loginPassword"
+          type="password"
+          required
+          placeholder="اكتب كلمة المرور"
+          autocomplete="current-password"
+        >
+
+        <button
+          type="button"
+          class="toggle-password"
           onclick="togglePassword('loginPassword', this)"
-          aria-label="إظهار كلمة المرور">
-          👁
-        </button>
+          aria-label="إظهار كلمة المرور"
+          aria-pressed="false"
+        >👁️</button>
       </div>
 
       <button type="submit" class="btn gold full">تسجيل الدخول</button>
@@ -141,10 +163,12 @@
 
     <p class="sub">
       <span id="switchLabel">عندك حساب بالفعل؟</span>
-      <button type="button" class="btn light"
-        onclick="switchAuth()" id="switchBtn">
-        تسجيل الدخول
-      </button>
+      <button
+        type="button"
+        class="btn light"
+        onclick="switchAuth()"
+        id="switchBtn"
+      >تسجيل الدخول</button>
     </p>
   </div>
 </section>
@@ -197,8 +221,11 @@
       <textarea id="description"></textarea>
 
       <label>رفع ملف PDF أو صورة</label>
-      <input id="materialFile" type="file"
-        accept=".pdf,image/jpeg,image/png,image/webp,application/pdf">
+      <input
+        id="materialFile"
+        type="file"
+        accept=".pdf,image/jpeg,image/png,image/webp,application/pdf"
+      >
 
       <p class="upload-hint">
         يمكنك اختيار ملف PDF أو صورة من هاتفك.
@@ -232,7 +259,7 @@
 <footer>جميع الحقوق محفوظة © GEOX — أ محمد بدر</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./script.js"></script>
+<script src="./script.js?v=3"></script>
 
 </body>
 </html>
