@@ -1,4 +1,3 @@
-
 const SUPABASE_URL = "https://siyvgydnbgkvntriexev.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Zdfe3NdiDG4W6F9N0G_hQg_wO2oOfXI";
 
@@ -27,6 +26,25 @@ const icons = {
   test: "📝",
   note: "📖"
 };
+
+// إظهار وإخفاء كلمة المرور
+
+function togglePassword(inputId, button) {
+  const input = $(inputId);
+
+  if (!input) return;
+
+  const isHidden = input.type === "password";
+
+  input.type = isHidden ? "text" : "password";
+
+  button.textContent = isHidden ? "🙈" : "👁";
+
+  button.setAttribute(
+    "aria-label",
+    isHidden ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
+  );
+}
 
 function showMsg(id, message, error = false) {
   $(id).textContent = message;
@@ -73,6 +91,16 @@ function setMode(mode) {
     signup ? "تسجيل الدخول" : "إنشاء حساب";
 
   $("authMsg").classList.add("hidden");
+
+  // إعادة إخفاء كلمة المرور عند تبديل النماذج
+  ["password", "loginPassword"].forEach(id => {
+    const input = $(id);
+    if (input) input.type = "password";
+  });
+
+  document.querySelectorAll(".toggle-password").forEach(button => {
+    button.textContent = "👁";
+  });
 }
 
 function authPage(mode) {
@@ -249,7 +277,7 @@ function render() {
     (filter === "all" || x.type === filter)
   );
 
-  $("materials").innerHTML = "";
+  $("materials").textContent = "";
 
   if (!list.length) {
     const empty = document.createElement("div");
@@ -428,7 +456,6 @@ $("materialForm").addEventListener("submit", async e => {
     await load();
 
   } catch (error) {
-    // حذف الملف إذا فشل نشر بياناته
     if (uploadedPath) {
       await db.storage
         .from(BUCKET)
