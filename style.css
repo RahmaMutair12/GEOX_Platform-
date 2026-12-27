@@ -421,3 +421,36 @@ footer {
     padding: 8px 4%;
   }
 }
+/* GEOX PASSWORD EYE FIX */
+
+.password-box {
+  position: relative !important;
+  display: flex !important;
+  width: 100% !important;
+  align-items: center;
+}
+
+.password-box input {
+  width: 100% !important;
+  padding-left: 55px !important;
+}
+
+.password-box .toggle-password {
+  position: absolute !important;
+  left: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 10 !important;
+  width: 40px !important;
+  height: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: #efe0c6 !important;
+  color: #4b2d1b !important;
+  font-size: 21px !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+}
