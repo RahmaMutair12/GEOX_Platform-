@@ -492,36 +492,64 @@ async function uploadMaterialFile(file) {
   const kind = getFileKind(file);
 
   if (file.size > MAX_FILE_SIZE) {
-    throw new Error(
-      "حجم الملف أكبر من 100 ميجابايت. اختاري ملفاً أصغر."
-    );
-  }
-
-  if (!window.tus || !window.tus.Upload) {
-    throw new Error("تعذر تحميل أداة رفع الملفات الكبيرة. حدّثي الصفحة وحاولي مرة أخرى.");
-  }
-
-  const { data: sessionData, error: sessionError } = await db.auth.getSession();
-  if (sessionError) throw sessionError;
-
-  const accessToken = sessionData.session?.access_token;
-  if (!accessToken) {
-    throw new Error("انتهت جلسة تسجيل الدخول. سجّلي الدخول مرة أخرى.");
+    throw new Error("حجم الملف أكبر من 100 ميجابايت.");
   }
 
   const safeName = file.name.replace(
     /[^\w.\-\u0600-\u06FF]/g,
     "_"
   );
-
   const path = user.id + "/" + Date.now() + "-" + safeName;
-  const projectRef = "siyvgydnbgkvntriexev";
-  const endpoint = `https://${projectRef}.storage.supabase.co/storage/v1/upload/resumable`;
+
+  // الملفات الصغيرة ترفع مباشرة لتقليل الانتظار.
+  if (file.size <= 6 * 1024 * 1024) {
+    showMsg("adminMsg", "جاري رفع الملف...");
+    const { data, error } = await db.storage
+      .from(BUCKET)
+      .upload(path, file, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: file.type || "application/octet-stream"
+      });
+
+    if (error) throw error;
+
+    const { data: publicData } = db.storage
+      .from(BUCKET)
+      .getPublicUrl(data.path);
+
+    return { url: publicData.publicUrl, path: data.path, kind };
+  }
+
+  // الملفات الأكبر تستخدم الرفع المجزأ القابل للاستكمال.
+  if (!window.tus || !window.tus.Upload) {
+    throw new Error("أداة رفع الملفات الكبيرة لم تفتح. حدّثي الصفحة وجربي مرة أخرى.");
+  }
+
+  const { data: sessionData, error: sessionError } = await db.auth.getSession();
+  if (sessionError) throw sessionError;
+
+  const accessToken = sessionData.session?.access_token;
+  if (!accessToken) throw new Error("انتهت جلسة الدخول. سجّلي الدخول مرة أخرى.");
+
+  const endpoint = "https://siyvgydnbgkvntriexev.storage.supabase.co/storage/v1/upload/resumable";
 
   await new Promise((resolve, reject) => {
+    let finished = false;
+    let lastProgressAt = Date.now();
+    let watchdog;
+
+    const finish = (error) => {
+      if (finished) return;
+      finished = true;
+      clearInterval(watchdog);
+      if (error) reject(error);
+      else resolve();
+    };
+
     const upload = new window.tus.Upload(file, {
       endpoint,
-      retryDelays: [0, 3000, 5000, 10000, 20000],
+      retryDelays: [0, 2000, 5000, 10000],
       chunkSize: 6 * 1024 * 1024,
       uploadDataDuringCreation: true,
       removeFingerprintOnSuccess: true,
@@ -536,19 +564,24 @@ async function uploadMaterialFile(file) {
         cacheControl: "3600"
       },
       onError(error) {
-        reject(new Error(
-          "فشل رفع الملف إلى التخزين: " +
-          (error?.message || "تحققي من اتصال الإنترنت وصلاحيات التخزين في Supabase.")
-        ));
+        finish(new Error("تعذر رفع الملف: " + (error?.message || "تحققي من الإنترنت وإعدادات التخزين.")));
       },
       onProgress(bytesUploaded, bytesTotal) {
-        const percent = Math.round((bytesUploaded / bytesTotal) * 100);
+        lastProgressAt = Date.now();
+        const percent = Math.round(bytesUploaded / bytesTotal * 100);
         showMsg("adminMsg", "جاري رفع الملف... " + percent + "%");
       },
       onSuccess() {
-        resolve();
+        finish();
       }
     });
+
+    watchdog = setInterval(() => {
+      if (Date.now() - lastProgressAt > 60000) {
+        upload.abort();
+        finish(new Error("الرفع متوقف بسبب بطء الاتصال. تأكدي من الإنترنت ثم حاولي مرة أخرى."));
+      }
+    }, 10000);
 
     upload.start();
   });
@@ -557,11 +590,7 @@ async function uploadMaterialFile(file) {
     .from(BUCKET)
     .getPublicUrl(path);
 
-  return {
-    url: publicData.publicUrl,
-    path,
-    kind
-  };
+  return { url: publicData.publicUrl, path, kind };
 }
 
 // =====================================
