@@ -583,8 +583,7 @@ $("materialForm").addEventListener("submit", async e => {
       system: $("targetSystem").value || null,
       title: $("matTitle").value.trim(),
       description: $("description").value.trim(),
-      url: finalUrl,
-      created_by: user.id
+      url: finalUrl
     };
 
     const { error } = await db
