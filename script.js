@@ -493,36 +493,74 @@ async function uploadMaterialFile(file) {
 
   if (file.size > MAX_FILE_SIZE) {
     throw new Error(
-      "حجم الملف أكبر من 20 ميجابايت. اختاري ملفاً أصغر."
+      "حجم الملف أكبر من 100 ميجابايت. اختاري ملفاً أصغر."
     );
   }
 
+  if (!window.tus || !window.tus.Upload) {
+    throw new Error("تعذر تحميل أداة رفع الملفات الكبيرة. حدّثي الصفحة وحاولي مرة أخرى.");
+  }
+
+  const { data: sessionData, error: sessionError } = await db.auth.getSession();
+  if (sessionError) throw sessionError;
+
+  const accessToken = sessionData.session?.access_token;
+  if (!accessToken) {
+    throw new Error("انتهت جلسة تسجيل الدخول. سجّلي الدخول مرة أخرى.");
+  }
+
   const safeName = file.name.replace(
-    /[^\w.\-\u0600-\u06FF]/g,
+    /[^\\w.\\-\\u0600-\\u06FF]/g,
     "_"
   );
 
-  const path =
-    user.id + "/" + Date.now() + "-" + safeName;
+  const path = user.id + "/" + Date.now() + "-" + safeName;
+  const projectRef = "siyvgydnbgkvntriexev";
+  const endpoint = `https://${projectRef}.storage.supabase.co/storage/v1/upload/resumable`;
 
-  const { data, error } = await db.storage
-    .from(BUCKET)
-    .upload(path, file, {
-      cacheControl: "3600",
-      upsert: false,
-      contentType: file.type || undefined
+  await new Promise((resolve, reject) => {
+    const upload = new window.tus.Upload(file, {
+      endpoint,
+      retryDelays: [0, 3000, 5000, 10000, 20000],
+      chunkSize: 6 * 1024 * 1024,
+      uploadDataDuringCreation: true,
+      removeFingerprintOnSuccess: true,
+      headers: {
+        authorization: "Bearer " + accessToken,
+        apikey: SUPABASE_KEY
+      },
+      metadata: {
+        bucketName: BUCKET,
+        objectName: path,
+        contentType: file.type || "application/octet-stream",
+        cacheControl: "3600"
+      },
+      onError(error) {
+        reject(new Error(
+          "فشل رفع الملف إلى التخزين: " +
+          (error?.message || "تحققي من اتصال الإنترنت وصلاحيات التخزين في Supabase.")
+        ));
+      },
+      onProgress(bytesUploaded, bytesTotal) {
+        const percent = Math.round((bytesUploaded / bytesTotal) * 100);
+        showMsg("adminMsg", "جاري رفع الملف... " + percent + "%");
+      },
+      onSuccess() {
+        resolve();
+      }
     });
 
-  if (error) throw error;
+    upload.start();
+  });
 
   const { data: publicData } = db.storage
     .from(BUCKET)
-    .getPublicUrl(data.path);
+    .getPublicUrl(path);
 
   return {
     url: publicData.publicUrl,
-    path: data.path,
-    kind: kind
+    path,
+    kind
   };
 }
 
