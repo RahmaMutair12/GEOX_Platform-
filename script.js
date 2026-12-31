@@ -510,7 +510,7 @@ async function uploadMaterialFile(file) {
   }
 
   const safeName = file.name.replace(
-    /[^\\w.\\-\\u0600-\\u06FF]/g,
+    /[^\w.\-\u0600-\u06FF]/g,
     "_"
   );
 
