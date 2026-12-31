@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_Zdfe3NdiDG4W6F9N0G_hQg_wO2oOfXI";
 
 const TEACHER_EMAIL = "mhmdbdr741979@gmail.com";
 const BUCKET = "geox-materials";
-const MAX_FILE_SIZE = 20 * 1024 * 1024;
+const MAX_FILE_SIZE = 100 * 1024 * 1024;
 
 const $ = id => document.getElementById(id);
 
