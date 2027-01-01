@@ -669,3 +669,55 @@ async function logout() {
     await dashboard(data.session.user);
   }
 })();
+
+
+// Teacher-only student directory. Access is enforced by the database RPC.
+async function showRegisteredStudents() {
+  if (!user || user.email?.toLowerCase() !== TEACHER_EMAIL.toLowerCase()) return;
+  let panel = document.getElementById("studentDirectory");
+  if (!panel) {
+    panel = document.createElement("section");
+    panel.id = "studentDirectory";
+    panel.className = "admin";
+    document.getElementById("admin").before(panel);
+  }
+  panel.replaceChildren();
+  const heading = document.createElement("h2");
+  heading.textContent = "الطلاب المسجلون";
+  const status = document.createElement("p");
+  status.textContent = "جاري تحميل الطلاب...";
+  panel.append(heading, status);
+  const current = user.id;
+  const {data, error} = await db.rpc("geox_registered_students");
+  if (!user || user.id !== current) return;
+  if (error) {
+    status.textContent = "تعذر تحميل الطلاب. تأكد من تشغيل teacher-students.sql في Supabase.";
+    return;
+  }
+  status.textContent = "عدد الحسابات: " + (data || []).length;
+  for (const student of data || []) {
+    const card = document.createElement("article");
+    card.className = "card";
+    const name = document.createElement("h3");
+    name.textContent = student.full_name || "بدون اسم";
+    const grade = document.createElement("p");
+    grade.textContent = "الصف: " + (student.grade || "غير محدد") +
+      (student.system ? " | النظام: " + student.system : "");
+    card.append(name, grade);
+    panel.append(card);
+  }
+}
+const originalDashboardForDirectory = dashboard;
+dashboard = async function(u) {
+  const old = document.getElementById("studentDirectory");
+  if (old) old.remove();
+  await originalDashboardForDirectory(u);
+  if (u.email?.toLowerCase() === TEACHER_EMAIL.toLowerCase()) {
+    await showRegisteredStudents();
+  }
+};
+const originalLogoutForDirectory = logout;
+logout = async function() {
+  document.getElementById("studentDirectory")?.remove();
+  return originalLogoutForDirectory();
+};
