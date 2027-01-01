@@ -335,7 +335,7 @@ async function load() {
 
   if (error) {
     $("materials").textContent =
-      "تعذر تحميل المحتوى. راجعي إعداد جدول materials وصلاحياته.";
+      "تعذر تحميل المحتوى: " + (error.message || "راجعي الاتصال وإعداد جدول materials وصلاحياته.");
 
     return;
   }
@@ -504,7 +504,7 @@ async function uploadMaterialFile(file) {
 
   const safeName = file.name.replace(/[^\w.\-\u0600-\u06FF]/g, "_");
   const path = user.id + "/" + Date.now() + "-" + safeName;
-  const endpoint = "https://siyvgydnbgkvntriexev.storage.supabase.co/storage/v1/upload/resumable";
+  const endpoint = SUPABASE_URL.replace(".supabase.co", ".storage.supabase.co") + "/storage/v1/upload/resumable";
 
   showMsg("adminMsg", "بدأ رفع الملف... 0%");
 
@@ -538,7 +538,7 @@ async function uploadMaterialFile(file) {
         cacheControl: "3600"
       },
       onError(error) {
-        finish(new Error("تعذر الاتصال بمخزن الملفات: " + (error?.message || "تحققي من الإنترنت وصلاحيات Supabase.")));
+        finish(new Error(navigator.onLine ? "فشل رفع الملف. تحققي من اتصال Supabase وصلاحيات التخزين. " + (error?.message || "") : "الإنترنت غير متصل. وصّلي الإنترنت وحاولي مرة أخرى."));
       },
       onProgress(bytesUploaded, bytesTotal) {
         lastProgressAt = Date.now();
