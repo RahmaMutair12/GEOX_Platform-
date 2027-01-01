@@ -704,6 +704,12 @@ async function showRegisteredStudents() {
     grade.textContent = "الصف: " + (student.grade || "غير محدد") +
       (student.system ? " | النظام: " + student.system : "");
     card.append(name, grade);
+    const date = document.createElement("p");
+    const joined = new Date(student.registered_at);
+    date.textContent = student.registered_at && !Number.isNaN(joined.getTime())
+      ? "تاريخ التسجيل: " + joined.toLocaleDateString("ar-EG")
+      : "تاريخ التسجيل غير متاح";
+    card.append(date);
     panel.append(card);
   }
 }
