@@ -487,3 +487,15 @@ footer {
     max-height: 250px;
   }
 }
+
+/* Keep long errors and content inside the screen on phones and tablets. */
+html, body { max-width: 100%; }
+.wrap, section, .admin, .dash, .cards, .card, form { min-width: 0; }
+.msg, .file-name, .card, .empty { overflow-wrap: anywhere; word-break: break-word; }
+.msg { max-width: 100%; }
+input, select, textarea { max-width: 100%; }
+@media (max-width: 700px) {
+  .wrap { width: 94%; }
+  .admin { padding: 12px; }
+  .upload-area { padding: 14px; }
+}
