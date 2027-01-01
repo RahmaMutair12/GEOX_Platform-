@@ -748,3 +748,58 @@ logout = async function() {
   document.getElementById("studentDirectory")?.remove();
   return originalLogoutForDirectory();
 };
+
+const previousRender = render;
+render = function() {
+  previousRender();
+  if (!user || user.email?.toLowerCase() !== TEACHER_EMAIL.toLowerCase()) return;
+  const area = document.createElement("section");
+  area.className = "admin";
+  const heading = document.createElement("h2");
+  heading.textContent = "إدارة المحتوى";
+  area.append(heading);
+  for (const x of items) {
+    const card = document.createElement("article"); card.className = "card";
+    const title = document.createElement("h3"); title.textContent = x.title;
+    const info = document.createElement("p"); info.textContent = [x.subject,x.grade,x.system].filter(Boolean).join(" · ");
+    const edit = document.createElement("button"); edit.className="btn gold"; edit.textContent="تعديل المحتوى";
+    const del = document.createElement("button"); del.className="btn light"; del.textContent="حذف المحتوى";
+    edit.onclick = () => {
+      const form = document.createElement("form");
+      const fields = {};
+      for (const [key,label] of [["title","العنوان"],["description","الوصف"],["subject","المادة"],["grade","الصف"],["system","النظام"],["url","الرابط"]]) {
+        const l=document.createElement("label"); l.textContent=label;
+        let input;
+        const options = key==="subject"?["التاريخ","الجغرافيا"]:key==="grade"?["كل الصفوف","أولى ثانوي","تانية ثانوي","تالتة ثانوي"]:key==="system"?["","عام","بكالوريا"]:null;
+        if(options){input=document.createElement("select");for(const v of options){const o=document.createElement("option");o.value=v;o.textContent=v||"كل الأنظمة";input.append(o);}}
+        else {input=document.createElement("input"); if(key==="url")input.type="url"; if(key==="title")input.required=true;}
+        input.value=x[key]||""; fields[key]=input; l.append(input); form.append(l);
+      }
+      const save=document.createElement("button");save.className="btn";save.textContent="حفظ التعديل";save.type="submit";
+      const cancel=document.createElement("button");cancel.type="button";cancel.className="btn light";cancel.textContent="إلغاء";cancel.onclick=()=>form.remove();
+      form.append(save,cancel);card.append(form);edit.disabled=true;
+      cancel.onclick=()=>{form.remove();edit.disabled=false;};
+      form.onsubmit=async e=>{
+        e.preventDefault();save.disabled=true;
+        try{
+          const patch={};for(const k of Object.keys(fields))patch[k]=fields[k].value.trim();
+          if(!patch.system)patch.system=null;
+          const {data,error}=await db.from("materials").update(patch).eq("id",x.id).select("id");
+          if(error)throw error;if(!data?.length)throw new Error("لم يتم التعديل؛ راجعي صلاحيات قاعدة البيانات.");
+          await load();
+        }catch(err){alert(err.message);save.disabled=false;}
+      };
+    };
+    del.onclick=async()=>{
+      if(!confirm("هل تريدين حذف هذا المحتوى من المنصة؟"))return;
+      del.disabled=true;
+      try{
+        const {data,error}=await db.from("materials").delete().eq("id",x.id).select("id");
+        if(error)throw error;if(!data?.length)throw new Error("لم يتم الحذف؛ راجعي صلاحيات قاعدة البيانات.");
+        await load();
+      }catch(err){alert(err.message);del.disabled=false;}
+    };
+    card.append(title,info,edit,del);area.append(card);
+  }
+  $("materials").after(area);
+};
