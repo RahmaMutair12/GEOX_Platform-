@@ -502,7 +502,8 @@ async function uploadMaterialFile(file) {
   const accessToken = sessionData.session?.access_token;
   if (!accessToken) throw new Error("انتهت جلسة الدخول. سجّلي الدخول مرة أخرى.");
 
-  const safeName = file.name.replace(/[^\w.\-\u0600-\u06FF]/g, "_");
+  const extension = file.name.split(".").pop().toLowerCase();
+  const safeName = "material." + extension;
   const path = user.id + "/" + Date.now() + "-" + safeName;
   const endpoint = SUPABASE_URL.replace(".supabase.co", ".storage.supabase.co") + "/storage/v1/upload/resumable";
 
