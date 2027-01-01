@@ -493,73 +493,19 @@ async function uploadMaterialFile(file) {
   if (file.size > MAX_FILE_SIZE) {
     throw new Error("حجم الملف أكبر من 100 ميجابايت.");
   }
-  if (!window.tus || !window.tus.Upload) {
-    throw new Error("أداة رفع الملفات لم تعمل. حدّثي الصفحة أو افتحيها في Chrome.");
-  }
-
   const { data: sessionData, error: sessionError } = await db.auth.getSession();
   if (sessionError) throw sessionError;
-  const accessToken = sessionData.session?.access_token;
-  if (!accessToken) throw new Error("انتهت جلسة الدخول. سجّلي الدخول مرة أخرى.");
+  if (!sessionData.session) throw new Error("سجلي الدخول مرة أخرى.");
 
   const extension = file.name.split(".").pop().toLowerCase();
-  const safeName = "material." + extension;
-  const path = user.id + "/" + Date.now() + "-" + safeName;
-  const endpoint = SUPABASE_URL.replace(".supabase.co", ".storage.supabase.co") + "/storage/v1/upload/resumable";
-
-  showMsg("adminMsg", "بدأ رفع الملف... 0%");
-
-  await new Promise((resolve, reject) => {
-    let settled = false;
-    let lastProgressAt = Date.now();
-    let watchdog = null;
-
-    const finish = (error) => {
-      if (settled) return;
-      settled = true;
-      if (watchdog) clearInterval(watchdog);
-      if (error) reject(error);
-      else resolve();
-    };
-
-    const upload = new window.tus.Upload(file, {
-      endpoint,
-      retryDelays: [0, 2000, 5000, 10000],
-      chunkSize: 6 * 1024 * 1024,
-      uploadDataDuringCreation: true,
-      removeFingerprintOnSuccess: true,
-      headers: {
-        authorization: "Bearer " + accessToken,
-        apikey: SUPABASE_KEY
-      },
-      metadata: {
-        bucketName: BUCKET,
-        objectName: path,
-        contentType: file.type || "application/octet-stream",
-        cacheControl: "3600"
-      },
-      onError(error) {
-        finish(new Error(navigator.onLine ? "فشل رفع الملف. تحققي من اتصال Supabase وصلاحيات التخزين. " + (error?.message || "") : "الإنترنت غير متصل. وصّلي الإنترنت وحاولي مرة أخرى."));
-      },
-      onProgress(bytesUploaded, bytesTotal) {
-        lastProgressAt = Date.now();
-        const percent = Math.min(100, Math.round(bytesUploaded / bytesTotal * 100));
-        showMsg("adminMsg", "جاري رفع الملف... " + percent + "%");
-      },
-      onSuccess() {
-        finish();
-      }
-    });
-
-    watchdog = setInterval(() => {
-      if (Date.now() - lastProgressAt > 45000) {
-        upload.abort();
-        finish(new Error("لم يبدأ الرفع أو توقف الاتصال لمدة 45 ثانية. المشكلة غالباً في اتصال Supabase أو صلاحيات التخزين."));
-      }
-    }, 5000);
-
-    upload.start();
+  const path = sessionData.session.user.id + "/" + Date.now() + "-material." + extension;
+  const mime = {pdf:"application/pdf",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",mp4:"video/mp4",webm:"video/webm"}[extension];
+  showMsg("adminMsg", "جاري رفع الملف، انتظري حتى ينتهي...");
+  const { error } = await db.storage.from(BUCKET).upload(path, file, {
+    contentType: mime || file.type || "application/octet-stream",
+    cacheControl: "3600", upsert: false
   });
+  if (error) throw new Error("تعذر رفع الملف: " + error.message);
 
   const { data: publicData } = db.storage.from(BUCKET).getPublicUrl(path);
   return { url: publicData.publicUrl, path, kind };
