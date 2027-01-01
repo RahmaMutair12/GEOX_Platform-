@@ -432,9 +432,9 @@ function render() {
   );
 
   const list = items.filter(x =>
-    (x.grade === "كل الصفوف" || x.grade === profile.grade) &&
+    (x.grade === profile.grade) &&
     subjects.includes(x.subject) &&
-    (!x.system || x.system === profile.system) &&
+    (profile.grade !== "تانية ثانوي" || !x.system || x.system === profile.system) &&
     (filter === "all" || x.type === filter)
   );
 
@@ -751,12 +751,13 @@ logout = async function() {
 
 const previousRender = render;
 render = function() {
+  document.getElementById("contentManagement")?.remove();
   previousRender();
   if (!user || user.email?.toLowerCase() !== TEACHER_EMAIL.toLowerCase()) return;
   const area = document.createElement("section");
-  area.className = "admin";
+  area.className = "admin"; area.id = "contentManagement";
   const heading = document.createElement("h2");
-  heading.textContent = "إدارة المحتوى";
+  heading.textContent = "إدارة المحتوى — تعديل وحذف";
   area.append(heading);
   for (const x of items) {
     const card = document.createElement("article"); card.className = "card";
@@ -791,7 +792,7 @@ render = function() {
       };
     };
     del.onclick=async()=>{
-      if(!confirm("هل تريدين حذف هذا المحتوى من المنصة؟"))return;
+      if(!confirm("هل تريد حذف هذا المحتوى من المنصة؟ لا يمكن التراجع."))return;
       del.disabled=true;
       try{
         const {data,error}=await db.from("materials").delete().eq("id",x.id).select("id");
