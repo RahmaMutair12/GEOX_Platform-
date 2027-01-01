@@ -674,44 +674,65 @@ async function logout() {
 // Teacher-only student directory. Access is enforced by the database RPC.
 async function showRegisteredStudents() {
   if (!user || user.email?.toLowerCase() !== TEACHER_EMAIL.toLowerCase()) return;
-  let panel = document.getElementById("studentDirectory");
-  if (!panel) {
-    panel = document.createElement("section");
-    panel.id = "studentDirectory";
-    panel.className = "admin";
-    document.getElementById("admin").before(panel);
-  }
-  panel.replaceChildren();
-  const heading = document.createElement("h2");
-  heading.textContent = "الطلاب المسجلون";
-  const status = document.createElement("p");
-  status.textContent = "جاري تحميل الطلاب...";
-  panel.append(heading, status);
-  const current = user.id;
-  const {data, error} = await db.rpc("geox_registered_students");
-  if (!user || user.id !== current) return;
-  if (error) {
-    status.textContent = "تعذر تحميل الطلاب. تأكد من تشغيل teacher-students.sql في Supabase.";
-    return;
-  }
-  status.textContent = "عدد الحسابات: " + (data || []).length;
-  for (const student of data || []) {
-    const card = document.createElement("article");
-    card.className = "card";
-    const name = document.createElement("h3");
-    name.textContent = student.full_name || "بدون اسم";
-    const grade = document.createElement("p");
-    grade.textContent = "الصف: " + (student.grade || "غير محدد") +
-      (student.system ? " | النظام: " + student.system : "");
-    card.append(name, grade);
-    const date = document.createElement("p");
-    const joined = new Date(student.registered_at);
-    date.textContent = student.registered_at && !Number.isNaN(joined.getTime())
-      ? "تاريخ التسجيل: " + joined.toLocaleDateString("ar-EG")
-      : "تاريخ التسجيل غير متاح";
-    card.append(date);
-    panel.append(card);
-  }
+  document.getElementById("studentDirectory")?.remove();
+  const panel = document.createElement("section");
+  panel.id = "studentDirectory";
+  panel.className = "admin";
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "btn gold full";
+  toggle.textContent = "👩‍🎓 الطلاب المسجلون  ▾";
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-controls", "studentDirectoryList");
+  const list = document.createElement("div");
+  list.id = "studentDirectoryList";
+  list.className = "hidden";
+  list.style.marginTop = "16px";
+  panel.append(toggle, list);
+  document.getElementById("admin").before(panel);
+  let loaded = false;
+  let loading = false;
+  toggle.addEventListener("click", async () => {
+    const open = toggle.getAttribute("aria-expanded") !== "true";
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = "👩‍🎓 الطلاب المسجلون  " + (open ? "▴" : "▾");
+    list.classList.toggle("hidden", !open);
+    if (!open || loaded || loading) return;
+    loading = true;
+    list.textContent = "جاري تحميل الطلاب...";
+    const current = user.id;
+    try {
+      const { data, error } = await db.rpc("geox_registered_students");
+      if (!user || user.id !== current || !panel.isConnected) return;
+      if (error) throw error;
+      list.replaceChildren();
+      const count = document.createElement("p");
+      count.textContent = "عدد الحسابات: " + (data || []).length;
+      list.append(count);
+      for (const student of data || []) {
+        const card = document.createElement("article");
+        card.className = "card";
+        const name = document.createElement("h3");
+        name.textContent = student.full_name || "بدون اسم";
+        const grade = document.createElement("p");
+        grade.textContent = "الصف: " + (student.grade || "غير محدد") +
+          (student.system ? " | النظام: " + student.system : "");
+        card.append(name, grade);
+        const date = document.createElement("p");
+        const joined = new Date(student.registered_at);
+        date.textContent = student.registered_at && !Number.isNaN(joined.getTime())
+          ? "تاريخ التسجيل: " + joined.toLocaleDateString("ar-EG")
+          : "تاريخ التسجيل غير متاح";
+        card.append(date);
+        list.append(card);
+      }
+      loaded = true;
+    } catch (error) {
+      list.textContent = "تعذر تحميل الطلاب. اقفلي القسم وافتحيه للمحاولة مرة أخرى.";
+    } finally {
+      loading = false;
+    }
+  });
 }
 const originalDashboardForDirectory = dashboard;
 dashboard = async function(u) {
