@@ -849,3 +849,23 @@ render = function() {
 };
 const logoutCategory = logout;
 logout = async function(){openCategory=null;filter="all";return logoutCategory();};
+
+const dashboardBeforeLayout = dashboard;
+dashboard = async function(u) {
+  await dashboardBeforeLayout(u);
+  const teacher = u.email?.toLowerCase() === TEACHER_EMAIL.toLowerCase();
+  const dash = document.querySelector("#dashboard .dash");
+  const logoutButton = dash.querySelector("button");
+  if (!teacher) {
+    dash.style.cssText += ";text-align:center;background:#f2e4d3;color:#503421;border-radius:16px;padding:24px 14px;";
+    $("welcome").textContent = "أهلاً بك في GEOX";
+    $("meta").textContent = "أهلاً يا " + profile.full_name + " | الصف الدراسي: " + profile.grade + (profile.system ? " | النظام: " + profile.system : "");
+    if (logoutButton) {
+      logoutButton.id = "studentLogout";
+      $("dashboard").append(logoutButton);
+      logoutButton.style.cssText += ";display:block;margin:24px auto;";
+    }
+  } else if (logoutButton && logoutButton.parentElement !== dash) {
+    dash.append(logoutButton);
+  }
+};
