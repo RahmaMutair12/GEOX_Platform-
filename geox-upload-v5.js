@@ -89,11 +89,7 @@ function togglePassword(id, button) {
 // =====================================
 
 function homePage() {
-  $("auth").classList.add("hidden");
-  $("dashboard").classList.add("hidden");
-  $("home").classList.remove("hidden");
-
-  window.scrollTo(0, 0);
+  authPage("login");
 }
 
 function setMode(mode) {
@@ -432,7 +428,7 @@ function render() {
   );
 
   const list = items.filter(x =>
-    (x.grade === profile.grade) &&
+    (x.grade === profile.grade || x.grade === "كل الصفوف") &&
     subjects.includes(x.subject) &&
     (profile.grade !== "تانية ثانوي" || !x.system || x.system === profile.system) &&
     (filter === "all" || x.type === filter)
@@ -661,8 +657,9 @@ async function logout() {
 // =====================================
 
 (async function restoreSession() {
-  if (!init()) return;
+  if (!init()) { authPage("login"); return; }
 
+  authPage("login");
   const { data, error } = await db.auth.getSession();
 
   if (!error && data.session) {
