@@ -801,3 +801,51 @@ render = function() {
   }
   $("materials").after(area);
 };
+
+
+// Student dashboard: category cards, as in the mobile preview.
+const renderMaterialList = render;
+let openCategory = null;
+const categoryLabels = {lecture:"المحاضرات",map:"الخرائط",test:"الاختبارات",note:"المذكرات"};
+const categoryDescriptions = {lecture:"المحاضرات التعليمية",map:"الخرائط التعليمية",test:"اختبر معلوماتك",note:"الملفات التعليمية"};
+render = function() {
+  if (!user || !profile) return;
+  const teacher = user.email?.toLowerCase() === TEACHER_EMAIL.toLowerCase();
+  document.getElementById("categoryHome")?.remove();
+  if (teacher) { renderMaterialList(); return; }
+  const tabs = $("tabs"), materials = $("materials");
+  const heading = document.getElementById("categoryHeading");
+  if (openCategory) {
+    tabs.style.display = "none";
+    if (heading) heading.remove();
+    filter = openCategory;
+    renderMaterialList();
+    const back = document.createElement("button");
+    back.id = "categoryHeading";
+    back.className = "btn gold";
+    back.textContent = "← رجوع للأقسام";
+    back.onclick = () => {openCategory=null; filter="all"; render(); window.scrollTo(0,0);};
+    materials.before(back);
+    return;
+  }
+  if (heading) heading.remove();
+  tabs.style.display = "none";
+  materials.replaceChildren();
+  const grid = document.createElement("div");
+  grid.id = "categoryHome";
+  grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;margin:20px 0;";
+  for (const type of Object.keys(categoryLabels)) {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.style.cssText = "text-align:center;padding:24px 16px;border-bottom:3px solid #b38a48;";
+    const icon = document.createElement("div"); icon.textContent=icons[type]; icon.style.fontSize="32px";
+    const title = document.createElement("h3"); title.textContent=categoryLabels[type];
+    const desc = document.createElement("p"); desc.textContent=categoryDescriptions[type];
+    const button = document.createElement("button"); button.className="btn full"; button.textContent="دخول";
+    button.onclick=()=>{openCategory=type;render();window.scrollTo(0,0);};
+    card.append(icon,title,desc,button); grid.append(card);
+  }
+  materials.append(grid);
+};
+const logoutCategory = logout;
+logout = async function(){openCategory=null;filter="all";return logoutCategory();};
